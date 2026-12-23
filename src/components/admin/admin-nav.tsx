@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 const links = [
   { href: "/admin", label: "Огляд" },
+  { href: "/admin/orders", label: "Замовлення" },
   { href: "/admin/products", label: "Товари" },
   { href: "/admin/categories", label: "Категорії" },
 ];
@@ -13,7 +14,7 @@ const links = [
 export function AdminNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Адмін-панель" className="flex gap-4 text-sm">
+    <nav aria-label="Адмін-панель" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
       {links.map(({ href, label }) => {
         const active = href === "/admin" ? pathname === href : pathname.startsWith(href);
         return (
