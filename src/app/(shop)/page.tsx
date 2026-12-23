@@ -4,8 +4,9 @@ import { Suspense } from "react";
 import { ProductGrid } from "@/components/shop/product-grid";
 import { ProductPhoto } from "@/components/shop/product-photo";
 import { LoadingText } from "@/components/shop/skeletons";
-import { getCategoryTiles, getNewProducts, getShowcase } from "@/lib/catalog";
+import { getSections, getNewProducts, getShowcase } from "@/lib/catalog";
 import { catalogHref } from "@/lib/catalog-filters";
+import { colorTint } from "@/lib/colors";
 import { Showcase } from "./showcase";
 import { ShowcaseFrame } from "./showcase-frame";
 
@@ -28,34 +29,19 @@ export default function HomePage() {
 
 async function Home() {
   await connection();
-  const [showcase, products, categories] = await Promise.all([
+  const [showcase, products, sections] = await Promise.all([
     getShowcase(),
     getNewProducts(),
-    getCategoryTiles(),
+    getSections(),
   ]);
   if (products.length === 0) return <p>Товари скоро з’являться.</p>;
 
   return (
     <>
       {showcase.length > 0 && <Showcase products={showcase} />}
-      <nav aria-label="Категорії" className="flex flex-col py-14 lg:py-18">
-        {categories.map(({ name, slug, product }) => (
-          <Link
-            key={slug}
-            href={catalogHref({ category: slug })}
-            className="group flex items-center justify-between gap-4 border-b py-3 font-heading text-3xl leading-tight font-medium outline-none focus-visible:ring-3 focus-visible:ring-ink sm:text-5xl lg:text-[4.25rem]"
-          >
-            <span className="min-w-0 break-words underline-offset-8 group-hover:underline">
-              {name}
-            </span>
-            <ProductPhoto
-              url={product.photo}
-              name={product.name}
-              color={product.colors[0]}
-              sizes="96px"
-              className="w-20 shrink-0 transition-transform group-hover:-translate-x-2 motion-reduce:transition-none sm:w-24"
-            />
-          </Link>
+      <nav aria-label="Розділи магазину" className="grid gap-3 py-12 md:grid-cols-2 lg:py-16">
+        {sections.map((section) => (
+          <Section key={section.slug} {...section} />
         ))}
       </nav>
       <section className="flex flex-col gap-6">
@@ -68,5 +54,50 @@ async function Home() {
         <ProductGrid wide products={products} />
       </section>
     </>
+  );
+}
+
+function Section({
+  slug,
+  name,
+  categories,
+  product,
+}: Awaited<ReturnType<typeof getSections>>[number]) {
+  const color = product.colors[0];
+  return (
+    <div
+      className="flex min-w-0 justify-between gap-4 rounded-3xl bg-tile p-6 lg:p-10"
+      style={{ backgroundColor: colorTint(color) }}
+    >
+      <div className="flex min-w-0 flex-col gap-5 lg:gap-8">
+        <h2 className="font-heading text-4xl leading-none font-medium lg:text-6xl">
+          <Link
+            href={catalogHref({ audience: slug })}
+            className="underline-offset-8 hover:underline"
+          >
+            {name}
+          </Link>
+        </h2>
+        <ul className="flex flex-col lg:text-lg">
+          {categories.map((category) => (
+            <li key={category.slug}>
+              <Link
+                href={catalogHref({ audience: slug, category: category.slug })}
+                className="inline-block py-1.5 break-words underline-offset-4 hover:underline"
+              >
+                {category.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <ProductPhoto
+        url={product.photo}
+        name={product.name}
+        color={color}
+        sizes="(min-width: 1024px) 256px, 128px"
+        className="w-28 shrink-0 self-end sm:w-40 lg:w-64"
+      />
+    </div>
   );
 }

@@ -3,14 +3,16 @@ import { AccountLink } from "@/components/shop/account-link";
 import { CartLink } from "@/components/shop/cart-link";
 import { FavoritesLink } from "@/components/shop/favorites-link";
 import { FavoritesSync } from "@/components/shop/favorites-sync";
-import { CategoryNav } from "./category-nav";
+import { audiences } from "@/lib/audiences";
+import { catalogHref } from "@/lib/catalog-filters";
 
 const width = "mx-auto w-full max-w-[90rem] px-4 sm:px-6 lg:px-10";
+const navLink = "py-2.5 underline-offset-4 hover:underline";
 
 export default function ShopLayout({ children }: { children: React.ReactNode }) {
   return (
     // --header is used by the home page, whose color starts behind the header
-    <div className="flex flex-1 flex-col overflow-x-clip [--header:7.25rem] lg:[--header:5rem]">
+    <div className="flex flex-1 flex-col overflow-x-clip [--header:7.25rem] sm:[--header:5rem]">
       <FavoritesSync />
       <header className="relative z-10 h-(--header)">
         <div
@@ -19,7 +21,20 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
           <Link href="/" className="font-heading text-3xl leading-none font-semibold">
             istore
           </Link>
-          <CategoryNav />
+          {/* A second row on phones, the middle of the header on wide screens */}
+          <nav
+            aria-label="Каталог"
+            className="order-last flex w-full gap-7 sm:order-none sm:w-auto"
+          >
+            {audiences.map(({ slug, name }) => (
+              <Link key={slug} href={catalogHref({ audience: slug })} className={navLink}>
+                {name}
+              </Link>
+            ))}
+            <Link href="/catalog" className={navLink}>
+              Каталог
+            </Link>
+          </nav>
           <div className="flex items-center">
             <FavoritesLink />
             <AccountLink />

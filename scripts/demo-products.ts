@@ -2,10 +2,14 @@
 // Everything it creates has an address starting with "demo--". The admin area
 // never makes such addresses, so your own products are not affected.
 import { config } from "dotenv";
+import type { Audience } from "../src/generated/prisma/enums";
 
 config({ path: [".env.local", ".env"], quiet: true });
 
 const PREFIX = "demo--";
+const men: Audience[] = ["MEN"];
+const women: Audience[] = ["WOMEN"];
+const everyone: Audience[] = ["MEN", "WOMEN"];
 const letters = ["XS", "S", "M", "L", "XL"];
 
 const catalog = [
@@ -13,36 +17,36 @@ const catalog = [
     slug: "futbolky",
     name: "Футболки",
     products: [
-      { slug: "run", name: "Футболка для бігу", price: 899, colors: ["білий", "синій"] },
-      { slug: "basic", name: "Футболка базова", price: 649, colors: ["чорний", "сірий", "хакі"] },
-      { slug: "top", name: "Топ для тренувань", price: 799, colors: ["рожевий", "чорний"] },
+      { slug: "run", for: everyone, name: "Футболка для бігу", price: 899, colors: ["білий", "синій"] },
+      { slug: "basic", for: men, name: "Футболка базова", price: 649, colors: ["чорний", "сірий", "хакі"] },
+      { slug: "top", for: women, name: "Топ для тренувань", price: 799, colors: ["рожевий", "чорний"] },
     ],
   },
   {
     slug: "khudi",
     name: "Худі та куртки",
     products: [
-      { slug: "hoodie", name: "Худі з капюшоном", price: 1899, colors: ["графітовий", "м'ятний"] },
-      { slug: "windbreaker", name: "Куртка-вітрівка", price: 2499, colors: ["помаранчевий", "темно-синій"] },
-      { slug: "zip", name: "Кофта на блискавці", price: 1699, colors: ["зелений"] },
+      { slug: "hoodie", for: everyone, name: "Худі з капюшоном", price: 1899, colors: ["графітовий", "м'ятний"] },
+      { slug: "windbreaker", for: men, name: "Куртка-вітрівка", price: 2499, colors: ["помаранчевий", "темно-синій"] },
+      { slug: "zip", for: women, name: "Кофта на блискавці", price: 1699, colors: ["зелений"] },
     ],
   },
   {
     slug: "lehinsy",
     name: "Легінси та штани",
     products: [
-      { slug: "leggings", name: "Легінси з високою талією", price: 1299, colors: ["чорний", "бордовий"] },
-      { slug: "joggers", name: "Штани-джогери", price: 1499, colors: ["сірий", "чорний"] },
-      { slug: "thermal", name: "Легінси утеплені", price: 1599, colors: ["темно-синій"] },
+      { slug: "leggings", for: women, name: "Легінси з високою талією", price: 1299, colors: ["чорний", "бордовий"] },
+      { slug: "joggers", for: men, name: "Штани-джогери", price: 1499, colors: ["сірий", "чорний"] },
+      { slug: "thermal", for: women, name: "Легінси утеплені", price: 1599, colors: ["темно-синій"] },
     ],
   },
   {
     slug: "shorty",
     name: "Шорти",
     products: [
-      { slug: "run-shorts", name: "Шорти для бігу", price: 849, colors: ["синій", "чорний"] },
-      { slug: "gym-shorts", name: "Шорти для залу", price: 949, colors: ["графітовий"] },
-      { slug: "bike-shorts", name: "Шорти-велосипедки", price: 749, colors: ["фіолетовий", "чорний"] },
+      { slug: "run-shorts", for: men, name: "Шорти для бігу", price: 849, colors: ["синій", "чорний"] },
+      { slug: "gym-shorts", for: men, name: "Шорти для залу", price: 949, colors: ["графітовий"] },
+      { slug: "bike-shorts", for: women, name: "Шорти-велосипедки", price: 749, colors: ["фіолетовий", "чорний"] },
     ],
   },
 ];
@@ -78,6 +82,7 @@ async function main() {
         await db.product.create({
           data: {
             slug: productSlug,
+            audiences: product.for,
             name: product.name,
             description: "Демонстраційний товар, щоб побачити, як виглядає магазин.",
             price: product.price * 100,

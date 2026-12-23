@@ -30,6 +30,12 @@ enum PaymentStatus {
   REFUNDED
 }
 
+// The main sections of the shop. A product for everyone is in both.
+enum Audience {
+  MEN
+  WOMEN
+}
+
 model Category {
   id       String    @id @default(cuid())
   name     String
@@ -45,6 +51,7 @@ model Product {
   brand       String?
   price       Int
   status      ProductStatus    @default(DRAFT)
+  audiences   Audience[]       @default([MEN, WOMEN])
   categoryId  String
   category    Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   images      ProductImage[]

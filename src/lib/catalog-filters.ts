@@ -1,3 +1,4 @@
+import { findAudience, type AudienceSlug } from "./audiences";
 import { parsePrice, priceToInput } from "./money";
 
 export const sortLabels = {
@@ -8,6 +9,8 @@ export const sortLabels = {
 export type Sort = keyof typeof sortLabels;
 
 export type CatalogFilters = {
+  // Men or women; empty shows both
+  audience: AudienceSlug | "";
   category: string;
   sizes: string[];
   colors: string[];
@@ -29,6 +32,7 @@ export function parseFilters(params: SearchParams): CatalogFilters {
   const sort = first("sort");
   const page = first("page");
   return {
+    audience: findAudience(first("for"))?.slug ?? "",
     category: first("category"),
     sizes: list(params.size),
     colors: list(params.color),
@@ -42,6 +46,7 @@ export function parseFilters(params: SearchParams): CatalogFilters {
 // The address for these filters, without empty or default values.
 export function catalogHref(filters: Partial<CatalogFilters>) {
   const params = new URLSearchParams();
+  if (filters.audience) params.set("for", filters.audience);
   if (filters.category) params.set("category", filters.category);
   filters.sizes?.forEach((size) => params.append("size", size));
   filters.colors?.forEach((color) => params.append("color", color));

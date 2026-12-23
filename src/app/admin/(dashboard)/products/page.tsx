@@ -13,6 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { audienceNames } from "@/lib/audiences";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/money";
 import { requireAdmin } from "@/lib/require-admin";
@@ -49,6 +50,7 @@ export default async function ProductsPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Назва</TableHead>
+                <TableHead className="max-xl:hidden">Для кого</TableHead>
                 <TableHead className="max-xl:hidden">Категорія</TableHead>
                 <TableHead className="text-right">Ціна</TableHead>
                 <TableHead className="text-right">Залишок</TableHead>
@@ -79,10 +81,13 @@ export default async function ProductsPage() {
                         <span className="min-w-0 break-words">
                           {product.name}
                           <span className="block text-xs font-normal text-muted-foreground xl:hidden">
-                            {product.category.name}
+                            {product.category.name} · {audienceNames(product.audiences)}
                           </span>
                         </span>
                       </Link>
+                    </TableCell>
+                    <TableCell className="max-xl:hidden">
+                      {audienceNames(product.audiences)}
                     </TableCell>
                     <TableCell className="max-xl:hidden">{product.category.name}</TableCell>
                     <TableCell className="text-right tabular-nums">

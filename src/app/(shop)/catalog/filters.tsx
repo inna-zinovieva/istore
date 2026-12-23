@@ -30,6 +30,7 @@ export function Filters({ filters, options }: Props) {
             ))}
           </NativeSelect>
         </div>
+        {filters.audience && <input type="hidden" name="for" value={filters.audience} />}
         {filters.category && <input type="hidden" name="category" value={filters.category} />}
         <CheckboxGroup legend="Розмір" name="size" values={options.sizes} checked={filters.sizes} />
         <CheckboxGroup dots legend="Колір" name="color" values={options.colors} checked={filters.colors} />
@@ -54,7 +55,7 @@ export function Filters({ filters, options }: Props) {
         </fieldset>
         <div className="flex gap-2">
           <Button type="submit">Показати</Button>
-          <Link href={catalogHref({ category: filters.category })} className={buttonVariants({ variant: "ghost" })}>
+          <Link href={catalogHref({ audience: filters.audience, category: filters.category })} className={buttonVariants({ variant: "ghost" })}>
             Скинути
           </Link>
         </div>

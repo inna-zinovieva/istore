@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FavoriteButton } from "@/components/shop/favorite-button";
 import { ProductSkeleton } from "@/components/shop/skeletons";
+import { audiences } from "@/lib/audiences";
 import { getProduct } from "@/lib/catalog";
 import { catalogHref } from "@/lib/catalog-filters";
 import { formatPrice } from "@/lib/money";
@@ -36,6 +37,7 @@ async function ProductDetails({ params }: Props) {
   await cancelUnpaidOrdersLater();
   const product = await getProduct(slug);
   if (!product) notFound();
+  const sections = audiences.filter(({ value }) => product.audiences.includes(value));
 
   return (
     <ProductStage
@@ -45,12 +47,22 @@ async function ProductDetails({ params }: Props) {
       variants={product.variants}
       heading={
         <div className="flex flex-col gap-3">
-          <Link
-            href={catalogHref({ category: product.category.slug })}
-            className="self-start text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-          >
-            {product.category.name}
-          </Link>
+          <nav aria-label="Розділи" className="flex flex-wrap gap-x-4 text-muted-foreground">
+            {sections.map(({ slug, name }) => (
+              <SectionLink key={slug} href={catalogHref({ audience: slug })}>
+                {name}
+              </SectionLink>
+            ))}
+            <SectionLink
+              href={catalogHref({
+                // From a men's product to the same clothes for men
+                audience: sections.length === 1 ? sections[0].slug : "",
+                category: product.category.slug,
+              })}
+            >
+              {product.category.name}
+            </SectionLink>
+          </nav>
           <h1 className="font-heading text-5xl leading-none font-medium text-balance break-words lg:text-6xl">
             {product.name}
           </h1>
@@ -67,5 +79,13 @@ async function ProductDetails({ params }: Props) {
         </section>
       )}
     </ProductStage>
+  );
+}
+
+function SectionLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link href={href} className="underline-offset-4 hover:text-foreground hover:underline">
+      {children}
+    </Link>
   );
 }

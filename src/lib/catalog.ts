@@ -2,6 +2,7 @@ import "server-only";
 import { connection } from "next/server";
 import { cache } from "react";
 import type { Prisma } from "@/generated/prisma/client";
+import { audiences, findAudience } from "@/lib/audiences";
 import { MAX_QUANTITY } from "@/lib/cart";
 import type { CatalogFilters } from "@/lib/catalog-filters";
 import { db } from "@/lib/db";
@@ -66,26 +67,36 @@ export async function getNewProducts() {
   return products.map(toCard);
 }
 
-export const getShopCategories = cache(() =>
-  db.category.findMany({
-    where: { products: { some: published } },
-    orderBy: { name: "asc" },
-    select: { name: true, slug: true },
-  }),
-);
-
-export async function getFilterOptions() {
-  const where = { product: published };
+// Categories, sizes and colors that exist in this section of the shop.
+export async function getFilterOptions(audience: CatalogFilters["audience"]) {
+  const product = { ...published, ...inSection(audience) };
   const [categories, sizes, colors] = await Promise.all([
-    getShopCategories(),
-    db.productVariant.findMany({ where, distinct: ["size"], select: { size: true } }),
-    db.productVariant.findMany({ where, distinct: ["color"], select: { color: true } }),
+    getCategories(product),
+    db.productVariant.findMany({ where: { product }, distinct: ["size"], select: { size: true } }),
+    db.productVariant.findMany({
+      where: { product },
+      distinct: ["color"],
+      select: { color: true },
+    }),
   ]);
   return {
     categories,
     sizes: sizes.map(({ size }) => size).sort(compareSizes),
     colors: colors.map(({ color }) => color).sort((a, b) => a.localeCompare(b, "uk")),
   };
+}
+
+function inSection(slug: CatalogFilters["audience"]): Prisma.ProductWhereInput {
+  const audience = findAudience(slug);
+  return audience ? { audiences: { has: audience.value } } : {};
+}
+
+function getCategories(product: Prisma.ProductWhereInput) {
+  return db.category.findMany({
+    where: { products: { some: product } },
+    orderBy: { name: "asc" },
+    select: { name: true, slug: true },
+  });
 }
 
 const orders = {
@@ -95,9 +106,10 @@ const orders = {
 } satisfies Record<CatalogFilters["sort"], Prisma.ProductOrderByWithRelationInput>;
 
 export async function findProducts(filters: CatalogFilters) {
-  const { category, sizes, colors, minPrice, maxPrice } = filters;
+  const { audience, category, sizes, colors, minPrice, maxPrice } = filters;
   const where: Prisma.ProductWhereInput = {
     ...published,
+    ...inSection(audience),
     category: category ? { slug: category } : undefined,
     price: { gte: minPrice ?? undefined, lte: maxPrice ?? undefined },
     // The chosen size has to be in stock in the chosen color.
@@ -129,21 +141,26 @@ export async function findProducts(filters: CatalogFilters) {
   };
 }
 
-// Categories with their newest product as a picture.
-export async function getCategoryTiles() {
-  const categories = await db.category.findMany({
-    where: { products: { some: published } },
-    orderBy: { name: "asc" },
-    select: {
-      name: true,
-      slug: true,
-      products: { where: published, orderBy: newestFirst, take: 1, select: card },
-    },
-  });
-  return categories.map(({ products, ...category }) => ({
-    ...category,
-    product: toCard(products[0]),
-  }));
+// The sections for the home page: their categories and a new product as a picture.
+export async function getSections() {
+  const sections = await Promise.all(
+    audiences.map(async ({ value, slug, name }) => {
+      const where = { ...published, audiences: { has: value } };
+      const [categories, products] = await Promise.all([
+        getCategories(where),
+        db.product.findMany({
+          where,
+          orderBy: newestFirst,
+          take: 24,
+          select: { ...card, audiences: true },
+        }),
+      ]);
+      // Prefer a product that is only in this section, so the pictures differ
+      const product = products.find((item) => item.audiences.length === 1) ?? products[0];
+      return { slug, name, categories, product: product && toCard(product) };
+    }),
+  );
+  return sections.filter(({ product }) => product);
 }
 
 // Up to four new products for the top of the home page, from different
@@ -200,6 +217,7 @@ export const getProduct = cache(async (slug: string) => {
       brand: true,
       description: true,
       price: true,
+      audiences: true,
       category: { select: { name: true, slug: true } },
       images: { orderBy: byPosition, select: { url: true } },
       variants: variantFields,

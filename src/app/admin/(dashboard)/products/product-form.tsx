@@ -6,6 +6,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Textarea } from "@/components/ui/textarea";
 import type { Product } from "@/generated/prisma/client";
 import type { FormAction } from "@/lib/action-state";
+import { audiences } from "@/lib/audiences";
 import { priceToInput } from "@/lib/money";
 import { statusLabels } from "./status";
 
@@ -23,6 +24,29 @@ export function ProductForm({ action, categories, product, submitLabel }: Props)
         <Label htmlFor="name">Назва</Label>
         <Input id="name" name="name" defaultValue={product?.name} maxLength={200} required />
       </div>
+      <fieldset>
+        <legend className="mb-2 text-sm font-medium">Для кого</legend>
+        <div className="flex flex-wrap gap-2">
+          {audiences.map(({ value, name }) => (
+            <label
+              key={value}
+              className="flex h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+            >
+              <input
+                type="checkbox"
+                name="audiences"
+                value={value}
+                defaultChecked={product?.audiences.includes(value)}
+                className="size-4 accent-ink"
+              />
+              {name}
+            </label>
+          ))}
+        </div>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Позначте обидва, якщо товар підходить усім.
+        </p>
+      </fieldset>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor="price">Ціна, грн</Label>

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { ProductGrid } from "@/components/shop/product-grid";
 import { GridSkeleton } from "@/components/shop/skeletons";
 import { buttonVariants } from "@/components/ui/button";
+import { findAudience } from "@/lib/audiences";
 import { findProducts, getFilterOptions } from "@/lib/catalog";
 import {
   catalogHref,
@@ -16,31 +17,46 @@ import { cn } from "@/lib/utils";
 import { ActiveFilters } from "./active-filters";
 import { Filters } from "./filters";
 
-export const metadata: Metadata = { title: "Каталог | Istore" };
-
 type Props = { searchParams: Promise<SearchParams> };
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  return { title: `${sectionName(parseFilters(await searchParams))} | Istore` };
+}
+
+function sectionName(filters: CatalogFilters) {
+  return findAudience(filters.audience)?.name ?? "Каталог";
+}
 
 export default function CatalogPage({ searchParams }: Props) {
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="font-heading text-5xl leading-none font-medium">Каталог</h1>
-      <Suspense fallback={<GridSkeleton />}>
-        <Catalog searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <Suspense
+      fallback={
+        <div className="flex flex-col gap-8">
+          <Title>Каталог</Title>
+          <GridSkeleton />
+        </div>
+      }
+    >
+      <Catalog searchParams={searchParams} />
+    </Suspense>
   );
+}
+
+function Title({ children }: { children: React.ReactNode }) {
+  return <h1 className="font-heading text-5xl leading-none font-medium">{children}</h1>;
 }
 
 async function Catalog({ searchParams }: Props) {
   const filters = parseFilters(await searchParams);
   await cancelUnpaidOrdersLater();
   const [options, { total, products, pages }] = await Promise.all([
-    getFilterOptions(),
+    getFilterOptions(filters.audience),
     findProducts(filters),
   ]);
 
   return (
     <div className="flex flex-col gap-8">
+      <Title>{sectionName(filters)}</Title>
       <CategoryLinks filters={filters} categories={options.categories} />
       <div className="grid gap-8 md:grid-cols-[14rem_1fr]">
         <Filters filters={filters} options={options} />
@@ -56,7 +72,10 @@ async function Catalog({ searchParams }: Props) {
           ) : (
             <p>
               Тут нічого немає.{" "}
-              <Link href="/catalog" className="underline underline-offset-4">
+              <Link
+                href={catalogHref({ audience: filters.audience })}
+                className="underline underline-offset-4"
+              >
                 Показати всі товари
               </Link>
             </p>

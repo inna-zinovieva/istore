@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
+import { Audience } from "@/generated/prisma/enums";
 import type { ActionState } from "@/lib/action-state";
 import { deletePhotos } from "@/lib/cloudinary";
 import { db } from "@/lib/db";
@@ -27,19 +28,32 @@ const productFields = z.object({
   price: z.string().transform((text, context) => {
     const price = parsePrice(text);
     if (price) return price;
-    context.addIssue({ code: "custom", message: "Введіть ціну більшу за 0, наприклад 899 або 899,50." });
+    context.addIssue({
+      code: "custom",
+      message: "Введіть ціну більшу за 0, наприклад 899 або 899,50.",
+    });
     return z.NEVER;
   }),
+  audiences: z
+    .array(z.enum(Audience))
+    .min(1, "Виберіть, для кого товар: чоловіки, жінки або обидва."),
   categoryId: z.string().min(1, "Виберіть категорію."),
   status: z.enum(["DRAFT", "ACTIVE", "HIDDEN"]),
 });
+
+function readFields(formData: FormData) {
+  return productFields.safeParse({
+    ...Object.fromEntries(formData),
+    audiences: formData.getAll("audiences"),
+  });
+}
 
 const missing = "Цього товару вже немає. Оновіть сторінку.";
 const categoryMissing = "Цієї категорії вже немає. Виберіть іншу.";
 
 export async function createProduct(formData: FormData): Promise<ActionState> {
   await requireAdmin();
-  const fields = productFields.safeParse(Object.fromEntries(formData));
+  const fields = readFields(formData);
   if (!fields.success) return { error: fields.error.issues[0].message };
 
   const slug = await firstFree(
@@ -61,7 +75,7 @@ export async function createProduct(formData: FormData): Promise<ActionState> {
 // The slug stays the same, so existing links to the product keep working.
 export async function updateProduct(id: string, formData: FormData): Promise<ActionState> {
   await requireAdmin();
-  const fields = productFields.safeParse(Object.fromEntries(formData));
+  const fields = readFields(formData);
   if (!fields.success) return { error: fields.error.issues[0].message };
   try {
     await db.product.update({ where: { id }, data: fields.data });
