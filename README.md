@@ -24,3 +24,8 @@ Prices are stored in kopiykas: 100 = 1 UAH.
 
 - Product photos are stored in Cloudinary (`CLOUDINARY_URL` in `.env`), in the `istore` folder.
 - The browser uploads them straight to Cloudinary with a signature from the server, up to 10 MB each.
+
+## Delivery
+
+- Checkout searches Nova Poshta cities and branches (`src/lib/nova-poshta.ts`). Results are cached for about an hour.
+- The chosen address is saved with the order as text. Shoppers can also type it by hand, so checkout works when Nova Poshta does not answer.

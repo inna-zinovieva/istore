@@ -1,17 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type ComponentProps } from "react";
+import { useRef, useState } from "react";
 import { ActionForm } from "@/components/action-form";
 import { cartNotice } from "@/components/shop/cart-notice";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { updateCart } from "@/lib/cart-store";
 import { formatPrice } from "@/lib/money";
 import { useCartDetails } from "@/lib/use-cart-details";
 import { placeOrder } from "./actions";
+import { DeliveryFields } from "./delivery-fields";
+import { Field } from "./field";
 
 export function CheckoutForm() {
   const cart = useCartDetails();
@@ -67,15 +68,7 @@ export function CheckoutForm() {
             maxLength={200}
           />
         </div>
-        <Field label="Місто" name="deliveryCity" autoComplete="address-level2" maxLength={100} required />
-        <Field
-          label="Відділення Нової пошти або адреса"
-          name="deliveryAddress"
-          autoComplete="street-address"
-          placeholder="Відділення №1"
-          maxLength={300}
-          required
-        />
+        <DeliveryFields />
         <div className="flex flex-col gap-2">
           <Label htmlFor="comment">Коментар (необов’язково)</Label>
           <Textarea id="comment" name="comment" rows={3} maxLength={1000} />
@@ -118,17 +111,10 @@ export function CheckoutForm() {
           <span>Разом</span>
           <span className="tabular-nums">{formatPrice(cart.total)}</span>
         </p>
-        <p className="text-sm text-muted-foreground">Доставка оплачується окремо. Оплатити замовлення потрібно протягом години.</p>
+        <p className="text-sm text-muted-foreground">
+          Доставка оплачується окремо. Оплатити замовлення потрібно протягом години.
+        </p>
       </section>
-    </div>
-  );
-}
-
-function Field({ label, name, ...props }: { label: string; name: string } & ComponentProps<typeof Input>) {
-  return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={name}>{label}</Label>
-      <Input id={name} name={name} {...props} />
     </div>
   );
 }

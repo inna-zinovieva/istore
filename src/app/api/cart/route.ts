@@ -8,6 +8,6 @@ export async function GET(request: NextRequest) {
   if (ids.length > MAX_ITEMS || !ids.every(isVariantId)) {
     return Response.json({ error: "Invalid ids" }, { status: 400 });
   }
-  cancelUnpaidOrdersLater();
+  await cancelUnpaidOrdersLater();
   return Response.json(await getCartVariants(ids), { headers: { "Cache-Control": "no-store" } });
 }

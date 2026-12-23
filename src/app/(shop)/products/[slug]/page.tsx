@@ -32,7 +32,7 @@ export default function ProductPage({ params }: Props) {
 
 async function ProductDetails({ params }: Props) {
   const { slug } = await params;
-  cancelUnpaidOrdersLater();
+  await cancelUnpaidOrdersLater();
   const product = await getProduct(slug);
   if (!product) notFound();
 

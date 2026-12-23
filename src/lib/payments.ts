@@ -1,5 +1,5 @@
 import "server-only";
-import { after } from "next/server";
+import { after, connection } from "next/server";
 import type { OrderStatus } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import { createInvoice, getInvoice, removeInvoice } from "@/lib/monobank";
@@ -194,7 +194,9 @@ let lastCleanup = 0;
 
 // Visits to the shop and the admin area start the cleanup, at most once
 // a minute, after the page is sent. So it needs no separate scheduler.
-export function cancelUnpaidOrdersLater() {
+export async function cancelUnpaidOrdersLater() {
+  // Only for real visits, not while Next.js prepares a page in advance
+  await connection();
   after(async () => {
     if (Date.now() - lastCleanup < 60_000) return;
     lastCleanup = Date.now();

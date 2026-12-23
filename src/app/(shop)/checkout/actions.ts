@@ -31,8 +31,12 @@ const customer = z.object({
     .max(200, "Занадто довга адреса пошти.")
     .transform((email) => email || null)
     .pipe(z.email("Перевірте адресу пошти.").nullable()),
-  deliveryCity: text("Введіть місто.", 100),
-  deliveryAddress: text("Введіть відділення або адресу.", 300),
+  deliveryMethod: z.enum(["branch", "courier"]),
+  // Saved as plain text, so a typed address is accepted when the search does not work.
+  deliveryCity: z.string({ error: "Виберіть місто." }).pipe(text("Виберіть місто зі списку.", 200)),
+  deliveryAddress: z
+    .string({ error: "Виберіть відділення або введіть адресу." })
+    .pipe(text("Виберіть відділення або введіть адресу.", 300)),
   comment: z
     .string()
     .trim()
@@ -74,11 +78,13 @@ export async function placeOrder(
   const order = cart.safeParse(cartInput);
   if (!order.success) return { error: "Не вдалося прочитати кошик. Оновіть сторінку." };
 
-  cancelUnpaidOrdersLater();
+  await cancelUnpaidOrdersLater();
   const { publicId, items, expectedTotal } = order.data;
+  const { deliveryMethod, ...contact } = details.data;
+  if (deliveryMethod === "courier") contact.deliveryAddress = `Кур’єр: ${contact.deliveryAddress}`;
   try {
     const orderId = await createOrder(
-      { publicId, clientHash: await getClientHash(), ...details.data },
+      { publicId, clientHash: await getClientHash(), ...contact },
       items,
       expectedTotal,
     );

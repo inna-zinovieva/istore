@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { z } from "zod";
 import { formatDateTime } from "@/lib/date";
@@ -31,6 +32,7 @@ export default function OrderPage({ params }: Props) {
 async function OrderDetails({ params }: Props) {
   const publicId = z.uuid().safeParse((await params).publicId);
   if (!publicId.success) notFound();
+  await connection();
   const where = { publicId: publicId.data };
   const found = await db.order.findUnique({ where, select: { id: true } });
   if (!found) notFound();

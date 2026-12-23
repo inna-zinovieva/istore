@@ -34,7 +34,7 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 export default async function OrdersPage({ searchParams }: Props) {
   await requireAdmin();
-  cancelUnpaidOrdersLater();
+  await cancelUnpaidOrdersLater();
   const params = await searchParams;
   const status = Object.values(OrderStatus).find((value) => value === params.status);
   const page = /^[1-9]\d{0,4}$/.test(String(params.page)) ? Number(params.page) : 1;

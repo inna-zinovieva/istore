@@ -26,7 +26,7 @@ export default function CatalogPage({ searchParams }: Props) {
 
 async function Catalog({ searchParams }: Props) {
   const filters = parseFilters(await searchParams);
-  cancelUnpaidOrdersLater();
+  await cancelUnpaidOrdersLater();
   const [options, { total, products, pages }] = await Promise.all([
     getFilterOptions(),
     findProducts(filters),

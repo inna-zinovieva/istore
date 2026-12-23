@@ -1,4 +1,5 @@
 import "server-only";
+import { connection } from "next/server";
 import { cache } from "react";
 import type { Prisma } from "@/generated/prisma/client";
 import { MAX_QUANTITY } from "@/lib/cart";
@@ -97,6 +98,8 @@ export async function findProducts(filters: CatalogFilters) {
 
 // Shoppers see availability only up to MAX_QUANTITY, not the full stock.
 export const getProduct = cache(async (slug: string) => {
+  // Ask the database only for real visits, not while Next.js prepares a page in advance
+  await connection();
   const product = await db.product.findFirst({
     where: { ...published, slug },
     select: {
