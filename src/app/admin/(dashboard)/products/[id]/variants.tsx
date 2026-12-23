@@ -1,0 +1,109 @@
+import { ActionForm } from "@/components/admin/action-form";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import type { ProductVariant } from "@/generated/prisma/client";
+import { compareSizes } from "@/lib/sizes";
+import { addVariants, deleteVariant, setStock } from "./variant-actions";
+
+export function Variants({ productId, variants }: { productId: string; variants: ProductVariant[] }) {
+  const sorted = variants.toSorted(
+    (a, b) => a.color.localeCompare(b.color, "uk") || compareSizes(a.size, b.size),
+  );
+
+  return (
+    <section className="flex flex-col gap-4 border-t pt-6">
+      <h2 className="font-semibold">Розміри, кольори та залишки</h2>
+
+      <ActionForm
+        action={addVariants.bind(null, productId)}
+        resetOnSuccess
+        className="flex flex-wrap items-end gap-2"
+      >
+        <div className="flex min-w-32 flex-1 flex-col gap-2">
+          <Label htmlFor="color">Колір</Label>
+          <Input id="color" name="color" placeholder="чорний" maxLength={50} required />
+        </div>
+        <div className="flex min-w-40 flex-1 flex-col gap-2">
+          <Label htmlFor="sizes">Розміри через кому</Label>
+          <Input id="sizes" name="sizes" placeholder="S, M, L" required />
+        </div>
+        <div className="flex w-36 flex-col gap-2">
+          <Label htmlFor="new-stock">Штук кожного</Label>
+          <Input id="new-stock" name="stock" type="number" min={0} max={100000} defaultValue={0} required />
+        </div>
+        <Button type="submit">Додати</Button>
+      </ActionForm>
+
+      {sorted.length === 0 ? (
+        <p className="text-muted-foreground">Розмірів ще немає, тож купити товар не можна.</p>
+      ) : (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Колір</TableHead>
+              <TableHead>Розмір</TableHead>
+              <TableHead>Артикул</TableHead>
+              <TableHead>Залишок</TableHead>
+              <TableHead>
+                <span className="sr-only">Дії</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {sorted.map((variant) => {
+              const name = `${variant.color}, ${variant.size}`;
+              return (
+                <TableRow key={variant.id}>
+                  <TableCell>{variant.color}</TableCell>
+                  <TableCell>{variant.size}</TableCell>
+                  <TableCell className="max-w-48 text-xs break-all whitespace-normal text-muted-foreground">
+                    {variant.sku}
+                  </TableCell>
+                  <TableCell>
+                    <ActionForm
+                      action={setStock.bind(null, variant.id)}
+                      className="flex flex-wrap items-center gap-2"
+                    >
+                      <Input
+                        name="stock"
+                        type="number"
+                        min={0}
+                        max={100000}
+                        defaultValue={variant.stock}
+                        aria-label={`Залишок: ${name}`}
+                        required
+                        className="w-24"
+                      />
+                      <Button type="submit" variant="outline" aria-label={`Зберегти залишок: ${name}`}>
+                        Зберегти
+                      </Button>
+                    </ActionForm>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <ActionForm
+                      action={deleteVariant.bind(null, variant.id)}
+                      confirm={`Видалити варіант «${name}»?`}
+                    >
+                      <Button type="submit" variant="destructive" aria-label={`Видалити: ${name}`}>
+                        Видалити
+                      </Button>
+                    </ActionForm>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      )}
+    </section>
+  );
+}

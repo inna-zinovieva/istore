@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/require-admin";
 import { deleteProduct, updateProduct } from "../actions";
 import { ProductForm } from "../product-form";
+import { Variants } from "./variants";
 
 export const metadata: Metadata = { title: "Товар | Istore" };
 
@@ -14,7 +15,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   await requireAdmin();
   const { id } = await params;
   const [product, categories] = await Promise.all([
-    db.product.findUnique({ where: { id } }),
+    db.product.findUnique({ where: { id }, include: { variants: true } }),
     db.category.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
   ]);
   if (!product) notFound();
@@ -35,6 +36,8 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         product={product}
         submitLabel="Зберегти"
       />
+
+      <Variants productId={product.id} variants={product.variants} />
 
       <section className="flex flex-col gap-3 border-t pt-6">
         <h2 className="font-semibold">Видалення</h2>
