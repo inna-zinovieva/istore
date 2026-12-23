@@ -1,10 +1,13 @@
 "use server";
 
+import { createHmac } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { z } from "zod";
 import type { ActionState } from "@/lib/action-state";
 import { isVariantId, MAX_ITEMS, MAX_QUANTITY } from "@/lib/cart";
 import { createOrder, OrderError } from "@/lib/orders";
+import { cancelUnpaidOrdersLater } from "@/lib/payments";
 import { parsePhone } from "@/lib/phone";
 
 const text = (missing: string, max: number) =>
@@ -54,6 +57,14 @@ const cart = z.object({
 
 export type CheckoutCart = z.infer<typeof cart>;
 
+// The address itself is never saved, only a scrambled form of it.
+async function getClientHash() {
+  const address = (await headers()).get("x-forwarded-for")?.split(",")[0].trim();
+  const secret = process.env.BETTER_AUTH_SECRET;
+  if (!address || !secret) return null;
+  return createHmac("sha256", secret).update(`order-limit:${address}`).digest("hex");
+}
+
 export async function placeOrder(
   cartInput: CheckoutCart,
   formData: FormData,
@@ -63,9 +74,14 @@ export async function placeOrder(
   const order = cart.safeParse(cartInput);
   if (!order.success) return { error: "Не вдалося прочитати кошик. Оновіть сторінку." };
 
+  cancelUnpaidOrdersLater();
   const { publicId, items, expectedTotal } = order.data;
   try {
-    const orderId = await createOrder({ publicId, ...details.data }, items, expectedTotal);
+    const orderId = await createOrder(
+      { publicId, clientHash: await getClientHash(), ...details.data },
+      items,
+      expectedTotal,
+    );
     revalidatePath("/admin", "layout");
     return { orderId };
   } catch (error) {

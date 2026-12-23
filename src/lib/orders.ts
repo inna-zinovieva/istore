@@ -1,10 +1,12 @@
 import "server-only";
+import type { Prisma } from "@/generated/prisma/client";
 import type { OrderStatus } from "@/generated/prisma/enums";
 import type { CartItem } from "@/lib/cart";
 import { published } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import { isDbError } from "@/lib/db-errors";
 import { nextStatuses } from "@/lib/order-status";
+import { MAX_UNPAID_PER_CLIENT, MAX_UNPAID_PER_PHONE } from "@/lib/payment-rules";
 
 // A problem the shopper or admin can fix; the message is shown to them.
 export class OrderError extends Error {}
@@ -17,6 +19,7 @@ type NewOrder = {
   deliveryCity: string;
   deliveryAddress: string;
   comment: string | null;
+  clientHash: string | null;
 };
 
 const transaction = { maxWait: 10_000, timeout: 20_000 };
@@ -29,6 +32,7 @@ export async function createOrder(order: NewOrder, items: CartItem[], expectedTo
 
   try {
     await db.$transaction(async (tx) => {
+      await limitUnpaidOrders(tx, order);
       const variants = await tx.productVariant.findMany({
         where: { id: { in: items.map((item) => item.id) }, product: published },
         include: { product: { select: { name: true, price: true } } },
@@ -89,6 +93,25 @@ export async function createOrder(order: NewOrder, items: CartItem[], expectedTo
     if (!repeated) throw error;
   }
   return publicId;
+}
+
+// Unpaid orders hold stock, so one person cannot open many of them.
+async function limitUnpaidOrders(tx: Prisma.TransactionClient, order: NewOrder) {
+  const limits = [
+    { where: { clientHash: order.clientHash }, max: MAX_UNPAID_PER_CLIENT },
+    { where: { customerPhone: order.customerPhone }, max: MAX_UNPAID_PER_PHONE },
+  ];
+  for (const { where, max } of limits) {
+    const [value] = Object.values(where);
+    if (!value) continue;
+    // Orders from the same person wait for each other, so the count is exact.
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`unpaid:${value}`}, 0))`;
+    if ((await tx.order.count({ where: { ...where, status: "NEW" } })) >= max) {
+      throw new OrderError(
+        "У вас уже є кілька неоплачених замовлень. Оплатіть їх або спробуйте за годину.",
+      );
+    }
+  }
 }
 
 export async function changeOrderStatus(id: string, from: OrderStatus, to: OrderStatus) {

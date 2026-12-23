@@ -5,6 +5,7 @@ import { ProductGrid } from "@/components/shop/product-grid";
 import { buttonVariants } from "@/components/ui/button";
 import { findProducts, getFilterOptions } from "@/lib/catalog";
 import { catalogHref, parseFilters, type SearchParams } from "@/lib/catalog-filters";
+import { cancelUnpaidOrdersLater } from "@/lib/payments";
 import { cn } from "@/lib/utils";
 import { Filters } from "./filters";
 
@@ -25,6 +26,7 @@ export default function CatalogPage({ searchParams }: Props) {
 
 async function Catalog({ searchParams }: Props) {
   const filters = parseFilters(await searchParams);
+  cancelUnpaidOrdersLater();
   const [options, { total, products, pages }] = await Promise.all([
     getFilterOptions(),
     findProducts(filters),

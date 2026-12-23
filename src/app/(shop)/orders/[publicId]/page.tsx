@@ -2,9 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
+import { formatDateTime } from "@/lib/date";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/money";
 import { orderStatusLabels } from "@/lib/order-status";
+import { paymentDeadline, secondsToPay } from "@/lib/payment-rules";
+import { refreshPayments } from "@/lib/payments";
+import { PayButton, PaymentWatcher } from "./pay-button";
 
 export const metadata: Metadata = {
   title: "Ваше замовлення | Istore",
@@ -27,9 +31,15 @@ export default function OrderPage({ params }: Props) {
 async function OrderDetails({ params }: Props) {
   const publicId = z.uuid().safeParse((await params).publicId);
   if (!publicId.success) notFound();
-  const order = await db.order.findUnique({
-    where: { publicId: publicId.data },
+  const where = { publicId: publicId.data };
+  const found = await db.order.findUnique({ where, select: { id: true } });
+  if (!found) notFound();
+  const { inProgress } = await refreshPayments(found.id);
+  const order = await db.order.findUniqueOrThrow({
+    where,
     select: {
+      createdAt: true,
+      payments: { orderBy: { createdAt: "desc" }, select: { status: true } },
       number: true,
       status: true,
       total: true,
@@ -38,18 +48,35 @@ async function OrderDetails({ params }: Props) {
       },
     },
   });
-  if (!order) notFound();
+  const paid = order.payments.some(({ status }) => status === "SUCCEEDED");
+  const lastFailed = order.payments[0]?.status === "FAILED";
+  const canPay = secondsToPay(order.createdAt) > 0;
 
   return (
     <div className="flex max-w-xl flex-col gap-6">
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl font-semibold tracking-tight">Замовлення №{order.number}</h1>
         <p>Статус: {orderStatusLabels[order.status].toLowerCase()}</p>
-        {order.status === "NEW" && (
+        {order.status === "NEW" && !inProgress && (
           <p className="text-muted-foreground">
-            Дякуємо! Ми зв’яжемося з вами, щоб домовитися про оплату й доставку. Збережіть посилання на
-            цю сторінку, щоб перевіряти статус.
+            {canPay
+              ? `Товар зарезервовано для вас. Оплатіть до ${formatDateTime(paymentDeadline(order.createdAt))}, інакше замовлення буде скасовано.`
+              : "Час на оплату минув, замовлення буде скасовано."}
           </p>
+        )}
+        {order.status === "NEW" && !inProgress && lastFailed && canPay && (
+          <p role="alert" className="text-destructive">
+            Попередня оплата не пройшла. Спробуйте ще раз.
+          </p>
+        )}
+        {order.status === "PAID" && (
+          <p className="text-muted-foreground">
+            Дякуємо! Оплату отримано, готуємо замовлення до відправлення. Збережіть посилання на цю
+            сторінку, щоб перевіряти статус.
+          </p>
+        )}
+        {order.status === "CANCELLED" && paid && (
+          <p>Ви оплатили це замовлення, але його скасовано. Ми повернемо вам гроші.</p>
         )}
       </div>
       <ul className="divide-y border-y">
@@ -71,6 +98,17 @@ async function OrderDetails({ params }: Props) {
         <span>Разом</span>
         <span className="tabular-nums">{formatPrice(order.total)}</span>
       </p>
+      {order.status === "NEW" &&
+        (inProgress ? (
+          <PaymentWatcher />
+        ) : (
+          canPay && (
+            <PayButton
+              publicId={publicId.data}
+              label={`Оплатити ${formatPrice(order.total)}`}
+            />
+          )
+        ))}
     </div>
   );
 }

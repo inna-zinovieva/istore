@@ -12,11 +12,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { OrderStatus } from "@/generated/prisma/enums";
+import type { OrderStatus, PaymentStatus } from "@/generated/prisma/enums";
 import { formatDateTime } from "@/lib/date";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/money";
 import { nextStatuses } from "@/lib/order-status";
+import { refreshPayments } from "@/lib/payments";
 import { requireAdmin } from "@/lib/require-admin";
 import { setOrderStatus } from "../actions";
 
@@ -30,16 +31,30 @@ const buttonLabels: Record<OrderStatus, string> = {
   CANCELLED: "Скасувати замовлення",
 };
 
+const paymentLabels: Record<PaymentStatus, string> = {
+  PENDING: "Очікує оплати",
+  SUCCEEDED: "Оплачено",
+  FAILED: "Не оплачено",
+  REFUNDED: "Гроші повернуто",
+};
+
 function cancelQuestion(status: OrderStatus) {
-  const refund = status === "NEW" ? "" : " Гроші покупцеві потрібно повернути окремо.";
+  const refund = status === "NEW" ? "" : " Гроші покупцеві потрібно повернути окремо, у кабінеті monobank.";
   return `Скасувати замовлення? Товар повернеться в залишок, а відновити замовлення не можна.${refund}`;
 }
 
 export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
   const { id } = await params;
-  const order = await db.order.findUnique({ where: { id }, include: { items: true } });
+  await refreshPayments(id);
+  const order = await db.order.findUnique({
+    where: { id },
+    include: { items: true, payments: { orderBy: { createdAt: "desc" } } },
+  });
   if (!order) notFound();
+
+  const refundDue =
+    order.status === "CANCELLED" && order.payments.some(({ status }) => status === "SUCCEEDED");
 
   const details = [
     { label: "Покупець", value: order.customerName },
@@ -69,6 +84,12 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         </div>
         <p className="text-sm text-muted-foreground">{formatDateTime(order.createdAt)}</p>
       </div>
+
+      {refundDue && (
+        <p role="alert" className="rounded-lg border border-destructive p-4">
+          Замовлення скасовано, але покупець за нього заплатив. Поверніть гроші в кабінеті monobank.
+        </p>
+      )}
 
       {nextStatuses(order.status).length > 0 && (
         <div className="flex flex-wrap items-start gap-2">
@@ -132,6 +153,26 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         </Table>
         <p className="text-right text-lg font-semibold tabular-nums">Разом: {formatPrice(order.total)}</p>
       </div>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="font-semibold">Оплата</h2>
+        {order.payments.length === 0 ? (
+          <p className="text-muted-foreground">Покупець ще не починав оплату.</p>
+        ) : (
+          <ul className="divide-y border-y">
+            {order.payments.map((payment) => (
+              <li key={payment.id} className="flex flex-wrap justify-between gap-x-4 py-2">
+                <span>
+                  {paymentLabels[payment.status]}, {formatPrice(payment.amount)}
+                </span>
+                <span className="text-sm break-all text-muted-foreground">
+                  {formatDateTime(payment.createdAt)}, рахунок {payment.externalId}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

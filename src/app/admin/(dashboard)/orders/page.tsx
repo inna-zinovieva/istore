@@ -15,6 +15,7 @@ import { formatDateTime } from "@/lib/date";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/money";
 import { orderStatusLabels } from "@/lib/order-status";
+import { cancelUnpaidOrdersLater } from "@/lib/payments";
 import { requireAdmin } from "@/lib/require-admin";
 import { cn } from "@/lib/utils";
 
@@ -33,6 +34,7 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 export default async function OrdersPage({ searchParams }: Props) {
   await requireAdmin();
+  cancelUnpaidOrdersLater();
   const params = await searchParams;
   const status = Object.values(OrderStatus).find((value) => value === params.status);
   const page = /^[1-9]\d{0,4}$/.test(String(params.page)) ? Number(params.page) : 1;
@@ -52,6 +54,7 @@ export default async function OrdersPage({ searchParams }: Props) {
         deliveryCity: true,
         total: true,
         createdAt: true,
+        payments: { where: { status: "SUCCEEDED" }, select: { id: true } },
       },
     }),
   ]);
@@ -113,6 +116,9 @@ export default async function OrdersPage({ searchParams }: Props) {
                 <TableCell className="text-right tabular-nums">{formatPrice(order.total)}</TableCell>
                 <TableCell>
                   <OrderStatusBadge status={order.status} />
+                  {order.status === "CANCELLED" && order.payments.length > 0 && (
+                    <span className="block text-xs text-destructive">Поверніть гроші</span>
+                  )}
                 </TableCell>
               </TableRow>
             ))}

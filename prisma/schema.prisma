@@ -97,6 +97,8 @@ model Order {
   total           Int
   items           OrderItem[]
   payments        Payment[]
+  // Scrambled network address, used only to limit unpaid orders
+  clientHash      String?
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
@@ -126,6 +128,8 @@ model Payment {
   id         String        @id @default(cuid())
   provider   String
   externalId String?
+  // Where the shopper pays
+  pageUrl    String?
   status     PaymentStatus @default(PENDING)
   amount     Int
   orderId    String

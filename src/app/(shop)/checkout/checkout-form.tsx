@@ -82,7 +82,7 @@ export function CheckoutForm() {
         </div>
         {cart.ready ? (
           <Button type="submit" size="lg" className="h-11">
-            Підтвердити замовлення на {formatPrice(cart.total)}
+            Підтвердити й перейти до оплати
           </Button>
         ) : (
           <p className="text-destructive">
@@ -118,7 +118,7 @@ export function CheckoutForm() {
           <span>Разом</span>
           <span className="tabular-nums">{formatPrice(cart.total)}</span>
         </p>
-        <p className="text-sm text-muted-foreground">Доставка оплачується окремо.</p>
+        <p className="text-sm text-muted-foreground">Доставка оплачується окремо. Оплатити замовлення потрібно протягом години.</p>
       </section>
     </div>
   );

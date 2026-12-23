@@ -6,6 +6,7 @@ import { ProductPhoto } from "@/components/shop/product-photo";
 import { getProduct } from "@/lib/catalog";
 import { catalogHref } from "@/lib/catalog-filters";
 import { formatPrice } from "@/lib/money";
+import { cancelUnpaidOrdersLater } from "@/lib/payments";
 import { VariantPicker } from "./variant-picker";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -29,6 +30,7 @@ export default function ProductPage({ params }: Props) {
 
 async function ProductDetails({ params }: Props) {
   const { slug } = await params;
+  cancelUnpaidOrdersLater();
   const product = await getProduct(slug);
   if (!product) notFound();
 
