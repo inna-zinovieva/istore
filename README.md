@@ -29,3 +29,7 @@ Prices are stored in kopiykas: 100 = 1 UAH.
 
 - Checkout searches Nova Poshta cities and branches (`src/lib/nova-poshta.ts`). Results are cached for about an hour.
 - The chosen address is saved with the order as text. Shoppers can also type it by hand, so checkout works when Nova Poshta does not answer.
+
+## Demo products
+
+`npm run demo:add` fills the dev database with sample products, `npm run demo:remove` deletes them. Your own products are not touched.

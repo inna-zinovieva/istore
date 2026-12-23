@@ -1,5 +1,6 @@
 import Form from "next/form";
 import Link from "next/link";
+import { ColorDot } from "@/components/shop/color-dot";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,19 +30,9 @@ export function Filters({ filters, options }: Props) {
             ))}
           </NativeSelect>
         </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="category">Категорія</Label>
-          <NativeSelect id="category" name="category" defaultValue={filters.category} className="w-full">
-            <NativeSelectOption value="">Усі</NativeSelectOption>
-            {options.categories.map(({ name, slug }) => (
-              <NativeSelectOption key={slug} value={slug}>
-                {name}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </div>
+        {filters.category && <input type="hidden" name="category" value={filters.category} />}
         <CheckboxGroup legend="Розмір" name="size" values={options.sizes} checked={filters.sizes} />
-        <CheckboxGroup legend="Колір" name="color" values={options.colors} checked={filters.colors} />
+        <CheckboxGroup dots legend="Колір" name="color" values={options.colors} checked={filters.colors} />
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-sm font-medium">Ціна, грн</legend>
           <div className="flex gap-2">
@@ -62,8 +53,8 @@ export function Filters({ filters, options }: Props) {
           </div>
         </fieldset>
         <div className="flex gap-2">
-          <Button type="submit">Застосувати</Button>
-          <Link href="/catalog" className={buttonVariants({ variant: "ghost" })}>
+          <Button type="submit">Показати</Button>
+          <Link href={catalogHref({ category: filters.category })} className={buttonVariants({ variant: "ghost" })}>
             Скинути
           </Link>
         </div>
@@ -72,21 +63,33 @@ export function Filters({ filters, options }: Props) {
   );
 }
 
-function CheckboxGroup(props: { legend: string; name: string; values: string[]; checked: string[] }) {
-  if (props.values.length === 0) return null;
+type CheckboxGroupProps = {
+  legend: string;
+  name: string;
+  values: string[];
+  checked: string[];
+  dots?: boolean;
+};
+
+function CheckboxGroup({ legend, name, values, checked, dots }: CheckboxGroupProps) {
+  if (values.length === 0) return null;
   return (
     <fieldset>
-      <legend className="mb-2 text-sm font-medium">{props.legend}</legend>
-      <div className="flex flex-wrap gap-x-4 gap-y-2">
-        {props.values.map((value) => (
-          <label key={value} className="flex items-center gap-2 text-sm">
+      <legend className="mb-2 text-sm font-medium">{legend}</legend>
+      <div className="flex flex-wrap gap-2">
+        {values.map((value) => (
+          <label
+            key={value}
+            className="flex h-9 min-w-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-2.5 text-sm hover:bg-tile has-checked:border-ink has-checked:bg-ink has-checked:text-white has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+          >
             <input
               type="checkbox"
-              name={props.name}
+              name={name}
               value={value}
-              defaultChecked={props.checked.includes(value)}
-              className="size-4 accent-primary"
+              defaultChecked={checked.includes(value)}
+              className="sr-only"
             />
+            {dots && <ColorDot name={value} />}
             {value}
           </label>
         ))}

@@ -10,6 +10,7 @@ import { updateCart } from "@/lib/cart-store";
 import type { CartVariant } from "@/lib/catalog";
 import { formatPrice } from "@/lib/money";
 import { useCartDetails } from "@/lib/use-cart-details";
+import { cn } from "@/lib/utils";
 
 export function CartView() {
   const cart = useCartDetails();
@@ -29,7 +30,13 @@ export function CartView() {
           <span className="tabular-nums">{formatPrice(cart.total)}</span>
         </p>
         {cart.ready ? (
-          <Link href="/checkout" className={buttonVariants({ size: "lg" })}>
+          <Link
+            href="/checkout"
+            className={cn(
+              buttonVariants({ size: "lg" }),
+              "h-12 bg-track text-base text-white hover:bg-track/90",
+            )}
+          >
             Оформити замовлення
           </Link>
         ) : (
@@ -66,6 +73,8 @@ function CartRow({ item, variant }: { item: CartItem; variant?: CartVariant }) {
     <li className="flex gap-4 py-4">
       <ProductPhoto
         url={variant?.product.images[0]?.url}
+        name={variant?.product.name}
+        color={variant?.color}
         sizes="80px"
         className="w-20 shrink-0 self-start"
       />

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { ColorDot } from "@/components/shop/color-dot";
 import { Button } from "@/components/ui/button";
 import { addItem } from "@/lib/cart";
 import { updateCart, useCart } from "@/lib/cart-store";
@@ -53,7 +54,7 @@ export function VariantPicker({ variants }: { variants: ShopVariant[] }) {
         {availabilityText(sizes, selected)}
       </p>
       <div className="flex flex-col gap-3">
-        <Button size="lg" className="h-11" disabled={!selected || allInCart} onClick={addToCart}>
+        <Button size="lg" className="h-12 bg-track text-base text-white hover:bg-track/90" disabled={!selected || allInCart} onClick={addToCart}>
           Додати в кошик
         </Button>
         <p role="status" className="min-h-5 text-sm">
@@ -89,7 +90,7 @@ function Option({ name, value, checked, disabled, onSelect }: OptionProps) {
   return (
     <label
       className={cn(
-        "flex h-10 min-w-10 cursor-pointer items-center justify-center rounded-lg border px-3 text-sm",
+        "flex h-10 min-w-10 cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 text-sm",
         "has-checked:border-foreground has-checked:bg-foreground has-checked:text-background",
         "has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
         disabled && "cursor-not-allowed text-muted-foreground line-through opacity-60",
@@ -104,6 +105,7 @@ function Option({ name, value, checked, disabled, onSelect }: OptionProps) {
         onChange={() => onSelect(value)}
         className="sr-only"
       />
+      {name === "color" && <ColorDot name={value} />}
       {value}
       {disabled && <span className="sr-only">, немає в наявності</span>}
     </label>

@@ -4,7 +4,11 @@ import { useState } from "react";
 import { ProductPhoto } from "@/components/shop/product-photo";
 import { cn } from "@/lib/utils";
 
-export function Gallery({ photos, name }: { photos: { url: string }[]; name: string }) {
+export function Gallery({ photos, name, color }: {
+  photos: { url: string }[];
+  name: string;
+  color?: string;
+}) {
   const [selected, setSelected] = useState(0);
 
   return (
@@ -12,6 +16,8 @@ export function Gallery({ photos, name }: { photos: { url: string }[]; name: str
       <ProductPhoto
         url={photos[selected]?.url}
         alt={name}
+        name={name}
+        color={color}
         sizes="(min-width: 1024px) 480px, (min-width: 768px) 50vw, 100vw"
         eager
       />

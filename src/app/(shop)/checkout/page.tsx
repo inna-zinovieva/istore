@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function CheckoutPage() {
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-3xl font-semibold tracking-tight">Оформлення замовлення</h1>
+      <h1 className="font-heading text-5xl leading-none font-extrabold uppercase">Оформлення замовлення</h1>
       <CheckoutForm />
     </div>
   );

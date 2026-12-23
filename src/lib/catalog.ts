@@ -22,19 +22,34 @@ const card = {
   slug: true,
   brand: true,
   price: true,
+  createdAt: true,
   images: mainPhoto,
-  variants: { where: { stock: { gt: 0 } }, select: { id: true }, take: 1 },
+  variants: { where: { stock: { gt: 0 } }, select: { size: true, color: true } },
 } satisfies Prisma.ProductSelect;
 
-export type ProductCardData = Prisma.ProductGetPayload<{ select: typeof card }>;
+const NEW_FOR_MS = 14 * 24 * 60 * 60 * 1000;
 
-export function getNewProducts() {
-  return db.product.findMany({
+function toCard({ images, variants, createdAt, ...product }: Prisma.ProductGetPayload<{ select: typeof card }>) {
+  return {
+    ...product,
+    photo: images[0]?.url,
+    isNew: Date.now() - createdAt.getTime() < NEW_FOR_MS,
+    // Only what is in stock
+    sizes: [...new Set(variants.map(({ size }) => size))].sort(compareSizes),
+    colors: [...new Set(variants.map(({ color }) => color))].sort((a, b) => a.localeCompare(b, "uk")),
+  };
+}
+
+export type ProductCardData = ReturnType<typeof toCard>;
+
+export async function getNewProducts() {
+  const products = await db.product.findMany({
     where: published,
     orderBy: [{ createdAt: "desc" }, { id: "asc" }],
-    take: 8,
+    take: 6,
     select: card,
   });
+  return products.map(toCard);
 }
 
 export const getShopCategories = cache(() =>
@@ -93,7 +108,7 @@ export async function findProducts(filters: CatalogFilters) {
       select: card,
     }),
   ]);
-  return { total, products, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
+  return { total, products: products.map(toCard), pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
 }
 
 // Shoppers see availability only up to MAX_QUANTITY, not the full stock.

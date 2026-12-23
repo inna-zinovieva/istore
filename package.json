@@ -10,6 +10,8 @@
     "postinstall": "prisma generate",
     "typecheck": "next typegen && tsc --noEmit",
     "admin:create": "tsx scripts/create-admin.ts",
+    "demo:add": "tsx scripts/demo-products.ts add",
+    "demo:remove": "tsx scripts/demo-products.ts remove",
     "test": "tsx --test src/lib/*.test.ts"
   },
   "dependencies": {

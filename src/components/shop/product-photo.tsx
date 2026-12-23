@@ -1,14 +1,18 @@
 "use client";
 
-import { ShirtIcon } from "lucide-react";
 import Image from "next/image";
+import { colorHex } from "@/lib/colors";
 import { photoAtWidth } from "@/lib/photo-url";
 import { cn } from "@/lib/utils";
+import { Garment } from "./garment";
 
 type Props = {
   url?: string;
   // Leave empty when the product name is written next to the photo
   alt?: string;
+  // Without a photo, a drawing of this product in this color is shown
+  name?: string;
+  color?: string;
   // How wide the photo is on the page, so the browser loads a fitting size
   sizes: string;
   // For the main photo of a page: load it straight away
@@ -16,11 +20,11 @@ type Props = {
   className?: string;
 };
 
-export function ProductPhoto({ url, alt = "", sizes, eager, className }: Props) {
+export function ProductPhoto({ url, alt = "", name = "", color, sizes, eager, className }: Props) {
   return (
     <div
       className={cn(
-        "relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-lg bg-muted",
+        "relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-lg bg-tile",
         className,
       )}
     >
@@ -35,11 +39,9 @@ export function ProductPhoto({ url, alt = "", sizes, eager, className }: Props) 
           className="object-cover"
         />
       ) : (
-        <ShirtIcon
-          aria-hidden="true"
-          className="size-1/4 text-muted-foreground/40"
-          strokeWidth={1}
-        />
+        <span className="flex w-[85%] text-foreground/25" style={{ color: colorHex(color) ?? undefined }}>
+          <Garment name={name} className="w-full" />
+        </span>
       )}
     </div>
   );

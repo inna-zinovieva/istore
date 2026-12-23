@@ -38,7 +38,9 @@ async function ProductDetails({ params }: Props) {
 
   return (
     <article className="grid gap-8 md:grid-cols-2">
-      <Gallery key={slug} photos={product.images} name={product.name} />
+      <Gallery key={slug} photos={product.images} name={product.name}
+        color={product.variants[0]?.color}
+      />
       <div className="flex min-w-0 flex-col gap-6">
         <div className="flex flex-col gap-2">
           <Link
@@ -47,9 +49,9 @@ async function ProductDetails({ params }: Props) {
           >
             {product.category.name}
           </Link>
-          <h1 className="text-3xl font-semibold tracking-tight break-words">{product.name}</h1>
+          <h1 className="font-heading text-5xl leading-none font-extrabold break-words">{product.name}</h1>
           {product.brand && <p className="text-muted-foreground">{product.brand}</p>}
-          <p className="text-2xl tabular-nums">{formatPrice(product.price)}</p>
+          <p className="text-2xl font-semibold tabular-nums">{formatPrice(product.price)}</p>
         </div>
         {product.variants.length > 0 ? (
           <VariantPicker key={slug} variants={product.variants} />
