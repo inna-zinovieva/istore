@@ -46,8 +46,14 @@ async function main() {
     await db.$transaction(async (tx) => {
       const user = await tx.user.upsert({
         where: { email },
-        update: { role: "admin" },
-        create: { id: crypto.randomUUID(), email, name: email.split("@")[0], role: "admin" },
+        update: { role: "admin", emailVerified: true },
+        create: {
+          id: crypto.randomUUID(),
+          email,
+          name: email.split("@")[0],
+          role: "admin",
+          emailVerified: true,
+        },
       });
       await tx.account.deleteMany({ where: { userId: user.id, providerId: "credential" } });
       await tx.account.create({

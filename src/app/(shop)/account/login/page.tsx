@@ -6,7 +6,9 @@ import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Вхід | Istore", robots: { index: false } };
 
-type Props = { searchParams: Promise<{ next?: string | string[] }> };
+type Props = {
+  searchParams: Promise<{ next?: string | string[]; confirmed?: string; error?: string }>;
+};
 
 export default function LoginPage({ searchParams }: Props) {
   return (
@@ -19,5 +21,17 @@ export default function LoginPage({ searchParams }: Props) {
 }
 
 async function Form({ searchParams }: Props) {
-  return <LoginForm next={pageAfterLogin((await searchParams).next)} />;
+  const { next, confirmed, error } = await searchParams;
+  return (
+    <>
+      {confirmed && (
+        <p role="status" className="rounded-lg bg-tile p-4 text-sm">
+          {error
+            ? "Посилання недійсне або застаріле. Увійдіть, і ми запропонуємо надіслати нове."
+            : "Пошту підтверджено. Тепер увійдіть."}
+        </p>
+      )}
+      <LoginForm next={pageAfterLogin(next)} />
+    </>
+  );
 }

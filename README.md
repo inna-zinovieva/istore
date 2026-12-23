@@ -36,4 +36,4 @@ Prices are stored in kopiykas: 100 = 1 UAH.
 
 ## Shopper accounts
 
-Shoppers can sign up at `/account/register`; checkout also works without an account. Admins are only created with `npm run admin:create` and cannot reset their password by email. Reset emails need `RESEND_API_KEY` and `EMAIL_FROM`.
+Shoppers can sign up at `/account/register`; checkout also works without an account. Admins are only created with `npm run admin:create` and cannot reset their password by email. New shoppers confirm their address by email before the first sign-in. Emails need `RESEND_API_KEY` and `EMAIL_FROM`.

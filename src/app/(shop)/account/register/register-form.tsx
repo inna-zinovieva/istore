@@ -1,27 +1,45 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
+import { confirmedPage } from "@/lib/after-login";
 import { authClient } from "@/lib/auth-client";
 import { MAX_PASSWORD, MIN_PASSWORD } from "@/lib/password-rules";
 import { Field } from "../../checkout/field";
-import { AccountForm, errorText, openPage } from "../account-form";
+import { AccountForm, errorText } from "../account-form";
+import { ResendConfirmation } from "../resend-confirmation";
 
 export function RegisterForm({ next }: { next: string }) {
+  const [sentTo, setSentTo] = useState("");
+
   async function signUp(form: FormData) {
+    const email = String(form.get("email")).trim();
     const { error } = await authClient.signUp.email({
       name: String(form.get("name")),
-      email: String(form.get("email")),
+      email,
       password: String(form.get("password")),
+      callbackURL: confirmedPage(next),
     });
     if (error) {
       return errorText(
         error.status,
-        error.code?.startsWith("USER_ALREADY_EXISTS")
-          ? "Акаунт із цією поштою вже є. Увійдіть або відновіть пароль."
-          : "Не вдалося зареєструватися. Перевірте дані й спробуйте ще раз.",
+        "Не вдалося зареєструватися. Перевірте дані й спробуйте ще раз.",
       );
     }
-    openPage(next);
+    setSentTo(email);
+  }
+
+  // The same answer when the account already exists; the email explains that.
+  if (sentTo) {
+    return (
+      <div className="flex flex-col gap-4">
+        <p role="status">
+          Ми надіслали лист на <strong className="break-all">{sentTo}</strong>. Відкрийте посилання
+          в ньому, щоб підтвердити пошту. Воно діє одну годину.
+        </p>
+        <ResendConfirmation email={sentTo} next={next} />
+      </div>
+    );
   }
 
   return (

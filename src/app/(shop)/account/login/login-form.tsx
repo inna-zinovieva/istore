@@ -1,16 +1,26 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { Field } from "../../checkout/field";
 import { AccountForm, errorText, openPage } from "../account-form";
+import { ResendConfirmation } from "../resend-confirmation";
 
 export function LoginForm({ next }: { next: string }) {
+  const [unconfirmed, setUnconfirmed] = useState("");
+
   async function signIn(form: FormData) {
+    const email = String(form.get("email")).trim();
+    setUnconfirmed("");
     const { error } = await authClient.signIn.email({
-      email: String(form.get("email")),
+      email,
       password: String(form.get("password")),
     });
+    if (error?.code === "EMAIL_NOT_VERIFIED") {
+      setUnconfirmed(email);
+      return "Спершу підтвердьте пошту: відкрийте посилання з листа.";
+    }
     if (error) {
       return errorText(
         error.status,
@@ -34,6 +44,7 @@ export function LoginForm({ next }: { next: string }) {
           required
         />
       </AccountForm>
+      {unconfirmed && <ResendConfirmation key={unconfirmed} email={unconfirmed} next={next} />}
       <div className="flex flex-col gap-2 text-sm">
         <Link href="/account/forgot-password" className="self-start underline underline-offset-4">
           Забули пароль?
