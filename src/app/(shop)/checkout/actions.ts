@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import type { ActionState } from "@/lib/action-state";
 import { isVariantId, MAX_ITEMS, MAX_QUANTITY } from "@/lib/cart";
+import { getCurrentUser } from "@/lib/current-user";
 import { createOrder, OrderError } from "@/lib/orders";
 import { cancelUnpaidOrdersLater } from "@/lib/payments";
 import { parsePhone } from "@/lib/phone";
@@ -84,7 +85,12 @@ export async function placeOrder(
   if (deliveryMethod === "courier") contact.deliveryAddress = `Кур’єр: ${contact.deliveryAddress}`;
   try {
     const orderId = await createOrder(
-      { publicId, clientHash: await getClientHash(), ...contact },
+      {
+        publicId,
+        userId: (await getCurrentUser())?.id ?? null,
+        clientHash: await getClientHash(),
+        ...contact,
+      },
       items,
       expectedTotal,
     );

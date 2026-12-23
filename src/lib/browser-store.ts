@@ -52,5 +52,5 @@ export function createBrowserStore<T>(key: string, parse: (json: string | null) 
     return useSyncExternalStore(subscribe, read, () => empty);
   }
 
-  return { update, useItems };
+  return { read, update, useItems };
 }

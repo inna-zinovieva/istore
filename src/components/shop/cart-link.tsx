@@ -10,7 +10,7 @@ export function CartLink() {
   return (
     <Link href="/cart" className="flex items-center gap-2 underline-offset-4 hover:underline">
       <ShoppingBagIcon aria-hidden="true" className="size-5" />
-      Кошик
+      <span className="sr-only sm:not-sr-only">Кошик</span>
       <CountBadge count={count} />
     </Link>
   );

@@ -12,6 +12,8 @@ import { MAX_UNPAID_PER_CLIENT, MAX_UNPAID_PER_PHONE } from "@/lib/payment-rules
 export class OrderError extends Error {}
 
 type NewOrder = {
+  // Empty for guests
+  userId: string | null;
   publicId: string;
   customerName: string;
   customerPhone: string;

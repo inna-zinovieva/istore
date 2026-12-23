@@ -1,10 +1,13 @@
 import Link from "next/link";
+import { AccountLink } from "@/components/shop/account-link";
 import { CartLink } from "@/components/shop/cart-link";
 import { FavoritesLink } from "@/components/shop/favorites-link";
+import { FavoritesSync } from "@/components/shop/favorites-sync";
 
 export default function ShopLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex flex-1 flex-col">
+      <FavoritesSync />
       <header className="border-b">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link href="/" className="font-heading text-4xl leading-none font-extrabold uppercase">
@@ -15,6 +18,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
               Каталог
             </Link>
             <FavoritesLink />
+            <AccountLink />
             <CartLink />
           </nav>
         </div>

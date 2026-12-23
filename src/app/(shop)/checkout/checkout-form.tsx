@@ -14,7 +14,9 @@ import { placeOrder } from "./actions";
 import { DeliveryFields } from "./delivery-fields";
 import { Field } from "./field";
 
-export function CheckoutForm() {
+type Props = { customer?: { name: string; email: string; phone?: string } };
+
+export function CheckoutForm({ customer }: Props) {
   const cart = useCartDetails();
   const [placed, setPlaced] = useState(false);
   const attempt = useRef({ items: "", publicId: "" });
@@ -50,13 +52,29 @@ export function CheckoutForm() {
   return (
     <div className="grid gap-8 md:grid-cols-[1fr_20rem]">
       <ActionForm action={submit} className="flex flex-col gap-4">
-        <Field label="Ім’я та прізвище" name="customerName" autoComplete="name" maxLength={100} required />
+        {!customer && (
+          <p className="text-sm">
+            <Link href="/account/login?next=/checkout" className="underline underline-offset-4">
+              Увійдіть
+            </Link>
+            , щоб бачити замовлення в акаунті, або продовжуйте без реєстрації.
+          </p>
+        )}
+        <Field
+          label="Ім’я та прізвище"
+          name="customerName"
+          autoComplete="name"
+          defaultValue={customer?.name}
+          maxLength={100}
+          required
+        />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field
             label="Телефон"
             name="customerPhone"
             type="tel"
             autoComplete="tel"
+            defaultValue={customer?.phone}
             placeholder="050 123 45 67"
             required
           />
@@ -65,6 +83,7 @@ export function CheckoutForm() {
             name="customerEmail"
             type="email"
             autoComplete="email"
+            defaultValue={customer?.email}
             maxLength={200}
           />
         </div>

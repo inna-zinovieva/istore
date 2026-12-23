@@ -5,11 +5,13 @@ import { useEffect, useState } from "react";
 import { ProductGrid } from "@/components/shop/product-grid";
 import { GridSkeleton } from "@/components/shop/skeletons";
 import { Button } from "@/components/ui/button";
+import { authClient } from "@/lib/auth-client";
 import type { ProductCardData } from "@/lib/catalog";
-import { updateFavorites, useFavorites } from "@/lib/favorites-store";
+import { removeSaved, useFavorites } from "@/lib/favorites-store";
 
 export function FavoritesView() {
   const ids = useFavorites();
+  const { data: session } = authClient.useSession();
   const [cards, setCards] = useState<Map<string, ProductCardData | null>>(new Map());
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -65,14 +67,24 @@ export function FavoritesView() {
           <p>Збережені товари, яких зараз немає в продажу: {gone.length}.</p>
           <Button
             variant="outline"
-            onClick={() => updateFavorites((all) => all.filter((id) => !gone.includes(id)))}
+            onClick={() => removeSaved(gone)}
           >
             Прибрати їх
           </Button>
         </div>
       )}
       <ProductGrid products={products} />
-      <p className="text-sm text-muted-foreground">Обране зберігається лише в цьому браузері.</p>
+      {session ? (
+        <p className="text-sm text-muted-foreground">Обране збережено у вашому акаунті.</p>
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          Обране зберігається лише в цьому браузері.{" "}
+          <Link href="/account/login?next=/favorites" className="underline underline-offset-4">
+            Увійдіть
+          </Link>
+          , щоб бачити його на всіх пристроях.
+        </p>
+      )}
     </>
   );
 }

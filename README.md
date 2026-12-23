@@ -33,3 +33,7 @@ Prices are stored in kopiykas: 100 = 1 UAH.
 ## Demo products
 
 `npm run demo:add` fills the dev database with sample products, `npm run demo:remove` deletes them. Your own products are not touched.
+
+## Shopper accounts
+
+Shoppers can sign up at `/account/register`; checkout also works without an account. Admins are only created with `npm run admin:create` and cannot reset their password by email. Reset emails need `RESEND_API_KEY` and `EMAIL_FROM`.
