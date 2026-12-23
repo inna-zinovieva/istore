@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ProductCardData } from "@/lib/catalog";
 import { formatPrice } from "@/lib/money";
 import { ColorDot } from "./color-dot";
+import { FavoriteButton } from "./favorite-button";
 import { ProductPhoto } from "./product-photo";
 
 type Props = {
@@ -14,7 +15,7 @@ export function ProductGrid({ products, preferColors = [] }: Props) {
   return (
     <ul className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-3">
       {products.map((product) => (
-        <li key={product.id}>
+        <li key={product.id} className="relative">
           <Link href={`/products/${product.slug}`} className="group flex flex-col gap-1">
             <div className="relative mb-2">
               <ProductPhoto
@@ -51,6 +52,7 @@ export function ProductGrid({ products, preferColors = [] }: Props) {
               </>
             )}
           </Link>
+          <FavoriteButton id={product.id} name={product.name} className="absolute top-2 right-2" />
         </li>
       ))}
     </ul>

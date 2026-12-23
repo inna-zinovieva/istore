@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { FavoriteButton } from "@/components/shop/favorite-button";
 import { ProductSkeleton } from "@/components/shop/skeletons";
 import { getProduct } from "@/lib/catalog";
 import { catalogHref } from "@/lib/catalog-filters";
@@ -62,6 +63,7 @@ async function ProductDetails({ params }: Props) {
         ) : (
           <p className="text-muted-foreground">Немає в наявності.</p>
         )}
+        <FavoriteButton withText id={product.id} name={product.name} />
         {product.description && (
           <section className="flex flex-col gap-2 border-t pt-6">
             <h2 className="font-semibold">Опис</h2>

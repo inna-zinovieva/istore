@@ -118,6 +118,7 @@ export const getProduct = cache(async (slug: string) => {
   const product = await db.product.findFirst({
     where: { ...published, slug },
     select: {
+      id: true,
       name: true,
       brand: true,
       description: true,
@@ -135,6 +136,15 @@ export const getProduct = cache(async (slug: string) => {
       .sort((a, b) => a.color.localeCompare(b.color, "uk") || compareSizes(a.size, b.size)),
   };
 });
+
+// Cards for the given products. Unpublished or deleted ones are left out.
+export async function getProductCards(ids: string[]) {
+  const products = await db.product.findMany({
+    where: { ...published, id: { in: ids } },
+    select: card,
+  });
+  return products.map(toCard);
+}
 
 // Current details for the variants in a cart. Unpublished or deleted ones are left out.
 export async function getCartVariants(ids: string[]) {

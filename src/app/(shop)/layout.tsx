@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CartLink } from "@/components/shop/cart-link";
+import { FavoritesLink } from "@/components/shop/favorites-link";
 
 export default function ShopLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -9,10 +10,11 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
           <Link href="/" className="font-heading text-4xl leading-none font-extrabold uppercase">
             Istore
           </Link>
-          <nav aria-label="Магазин" className="flex items-center gap-5 text-sm font-medium sm:gap-8">
+          <nav aria-label="Магазин" className="flex items-center gap-4 text-sm font-medium sm:gap-8">
             <Link href="/catalog" className="underline-offset-4 hover:underline">
               Каталог
             </Link>
+            <FavoritesLink />
             <CartLink />
           </nav>
         </div>
