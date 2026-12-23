@@ -45,3 +45,4 @@ next-env.d.ts
 
 # prisma client (created by npm install)
 /src/generated
+.neon
