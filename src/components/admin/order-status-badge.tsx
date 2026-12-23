@@ -2,14 +2,14 @@ import { Badge } from "@/components/ui/badge";
 import type { OrderStatus } from "@/generated/prisma/enums";
 import { orderStatusLabels } from "@/lib/order-status";
 
-const variants = {
-  NEW: "default",
-  PAID: "default",
-  SHIPPED: "secondary",
-  DELIVERED: "outline",
-  CANCELLED: "destructive",
-} as const;
+const colors: Record<OrderStatus, string> = {
+  NEW: "bg-track text-white",
+  PAID: "bg-ink text-white",
+  SHIPPED: "bg-[#dbe6fa] text-[#1d3f86]",
+  DELIVERED: "bg-[#d9efe1] text-[#1f5c39]",
+  CANCELLED: "bg-tile text-muted-foreground",
+};
 
 export function OrderStatusBadge({ status }: { status: OrderStatus }) {
-  return <Badge variant={variants[status]}>{orderStatusLabels[status]}</Badge>;
+  return <Badge className={colors[status]}>{orderStatusLabels[status]}</Badge>;
 }

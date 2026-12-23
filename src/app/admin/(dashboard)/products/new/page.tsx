@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageTitle, Panel } from "@/components/admin/panel";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/require-admin";
 import { createProduct } from "../actions";
@@ -15,8 +16,8 @@ export default async function NewProductPage() {
   });
 
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Новий товар</h1>
+    <div className="flex max-w-3xl flex-col gap-6">
+      <PageTitle>Новий товар</PageTitle>
       {categories.length === 0 ? (
         <p>
           Спочатку{" "}
@@ -26,7 +27,13 @@ export default async function NewProductPage() {
           .
         </p>
       ) : (
-        <ProductForm action={createProduct} categories={categories} submitLabel="Створити товар" />
+        <Panel>
+          <ProductForm
+            action={createProduct}
+            categories={categories}
+            submitLabel="Створити товар"
+          />
+        </Panel>
       )}
     </div>
   );

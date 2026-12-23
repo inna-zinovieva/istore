@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import { OrderStatusBadge } from "@/components/admin/order-status-badge";
+import { PageTitle, Panel } from "@/components/admin/panel";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -39,7 +40,8 @@ const paymentLabels: Record<PaymentStatus, string> = {
 };
 
 function cancelQuestion(status: OrderStatus) {
-  const refund = status === "NEW" ? "" : " Гроші покупцеві потрібно повернути окремо, у кабінеті monobank.";
+  const refund =
+    status === "NEW" ? "" : " Гроші покупцеві потрібно повернути окремо, у кабінеті monobank.";
   return `Скасувати замовлення? Товар повернеться в залишок, а відновити замовлення не можна.${refund}`;
 }
 
@@ -73,20 +75,20 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   ].filter(({ value }) => value);
 
   return (
-    <div className="flex max-w-3xl flex-col gap-8">
+    <div className="flex max-w-4xl flex-col gap-6">
       <div className="flex flex-col gap-2">
         <Link href="/admin/orders" className="text-sm text-muted-foreground hover:text-foreground">
           ← Усі замовлення
         </Link>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">Замовлення №{order.number}</h1>
+          <PageTitle>Замовлення №{order.number}</PageTitle>
           <OrderStatusBadge status={order.status} />
         </div>
         <p className="text-sm text-muted-foreground">{formatDateTime(order.createdAt)}</p>
       </div>
 
       {refundDue && (
-        <p role="alert" className="rounded-lg border border-destructive p-4">
+        <p role="alert" className="rounded-xl border border-destructive bg-card p-4">
           Замовлення скасовано, але покупець за нього заплатив. Поверніть гроші в кабінеті monobank.
         </p>
       )}
@@ -110,16 +112,18 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         </div>
       )}
 
-      <dl className="grid gap-4 rounded-lg border p-4 sm:grid-cols-2">
-        {details.map(({ label, value }) => (
-          <div key={label} className="min-w-0">
-            <dt className="text-sm text-muted-foreground">{label}</dt>
-            <dd className="break-words whitespace-pre-line">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <Panel title="Покупець і доставка">
+        <dl className="grid gap-4 sm:grid-cols-2">
+          {details.map(({ label, value }) => (
+            <div key={label} className="min-w-0">
+              <dt className="text-sm text-muted-foreground">{label}</dt>
+              <dd className="break-words whitespace-pre-line">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </Panel>
 
-      <div className="flex flex-col gap-4">
+      <Panel title="Товари">
         <Table>
           <TableHeader>
             <TableRow>
@@ -142,7 +146,9 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                 <TableCell className="max-w-48 text-xs break-all whitespace-normal text-muted-foreground">
                   {item.sku}
                 </TableCell>
-                <TableCell className="text-right tabular-nums">{formatPrice(item.unitPrice)}</TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {formatPrice(item.unitPrice)}
+                </TableCell>
                 <TableCell className="text-right tabular-nums">{item.quantity}</TableCell>
                 <TableCell className="text-right tabular-nums">
                   {formatPrice(item.unitPrice * item.quantity)}
@@ -151,15 +157,16 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             ))}
           </TableBody>
         </Table>
-        <p className="text-right text-lg font-semibold tabular-nums">Разом: {formatPrice(order.total)}</p>
-      </div>
+        <p className="text-right text-lg font-semibold tabular-nums">
+          Разом: {formatPrice(order.total)}
+        </p>
+      </Panel>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="font-semibold">Оплата</h2>
+      <Panel title="Оплата">
         {order.payments.length === 0 ? (
           <p className="text-muted-foreground">Покупець ще не починав оплату.</p>
         ) : (
-          <ul className="divide-y border-y">
+          <ul className="divide-y">
             {order.payments.map((payment) => (
               <li key={payment.id} className="flex flex-wrap justify-between gap-x-4 py-2">
                 <span>
@@ -172,7 +179,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             ))}
           </ul>
         )}
-      </section>
+      </Panel>
     </div>
   );
 }

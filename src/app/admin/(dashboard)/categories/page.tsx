@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageTitle, Panel } from "@/components/admin/panel";
 import { ActionForm } from "@/components/action-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,23 +18,35 @@ export default async function CategoriesPage() {
   });
 
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Категорії</h1>
+    <div className="flex max-w-3xl flex-col gap-6">
+      <PageTitle>Категорії</PageTitle>
 
-      <ActionForm action={createCategory} resetOnSuccess className="flex flex-wrap items-end gap-2">
-        <div className="flex flex-1 flex-col gap-2">
-          <Label htmlFor="new-category">Нова категорія</Label>
-          <Input id="new-category" name="name" placeholder="Наприклад, Футболки" maxLength={100} required />
-        </div>
-        <Button type="submit">Додати</Button>
-      </ActionForm>
+      <Panel>
+        <ActionForm
+          action={createCategory}
+          resetOnSuccess
+          className="flex flex-wrap items-end gap-2"
+        >
+          <div className="flex flex-1 flex-col gap-2">
+            <Label htmlFor="new-category">Нова категорія</Label>
+            <Input
+              id="new-category"
+              name="name"
+              placeholder="Наприклад, Футболки"
+              maxLength={100}
+              required
+            />
+          </div>
+          <Button type="submit">Додати</Button>
+        </ActionForm>
+      </Panel>
 
       {categories.length === 0 ? (
         <p className="text-muted-foreground">Категорій ще немає.</p>
       ) : (
-        <ul className="divide-y rounded-lg border">
+        <ul className="divide-y rounded-xl border bg-card">
           {categories.map((category) => (
-            <li key={category.id} className="flex flex-wrap items-start gap-2 p-3">
+            <li key={category.id} className="flex flex-wrap items-start gap-2 p-3 sm:px-5">
               <ActionForm
                 action={renameCategory.bind(null, category.id)}
                 className="flex min-w-60 flex-1 flex-wrap items-center gap-2"

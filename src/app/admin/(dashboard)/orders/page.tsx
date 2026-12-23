@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { OrderStatusBadge } from "@/components/admin/order-status-badge";
+import { PageTitle, Panel } from "@/components/admin/panel";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Table,
@@ -64,7 +65,7 @@ export default async function OrdersPage({ searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Замовлення</h1>
+      <PageTitle>Замовлення</PageTitle>
 
       <nav aria-label="Статус замовлень" className="flex flex-wrap gap-2">
         {[undefined, ...Object.values(OrderStatus)].map((value) => (
@@ -84,46 +85,50 @@ export default async function OrdersPage({ searchParams }: Props) {
       {orders.length === 0 ? (
         <p className="text-muted-foreground">Замовлень немає.</p>
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Номер</TableHead>
-              <TableHead>Дата</TableHead>
-              <TableHead>Покупець</TableHead>
-              <TableHead>Місто</TableHead>
-              <TableHead className="text-right">Сума</TableHead>
-              <TableHead>Статус</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {orders.map((order) => (
-              <TableRow key={order.id}>
-                <TableCell>
-                  <Link
-                    href={`/admin/orders/${order.id}`}
-                    className="font-medium underline underline-offset-4"
-                  >
-                    №{order.number}
-                  </Link>
-                </TableCell>
-                <TableCell>{formatDateTime(order.createdAt)}</TableCell>
-                <TableCell className="max-w-60 break-words whitespace-normal">
-                  {order.customerName}
-                </TableCell>
-                <TableCell className="max-w-40 break-words whitespace-normal">
-                  {order.deliveryCity}
-                </TableCell>
-                <TableCell className="text-right tabular-nums">{formatPrice(order.total)}</TableCell>
-                <TableCell>
-                  <OrderStatusBadge status={order.status} />
-                  {order.status === "CANCELLED" && order.payments.length > 0 && (
-                    <span className="block text-xs text-destructive">Поверніть гроші</span>
-                  )}
-                </TableCell>
+        <Panel>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Номер</TableHead>
+                <TableHead>Дата</TableHead>
+                <TableHead>Покупець</TableHead>
+                <TableHead>Місто</TableHead>
+                <TableHead className="text-right">Сума</TableHead>
+                <TableHead>Статус</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {orders.map((order) => (
+                <TableRow key={order.id}>
+                  <TableCell>
+                    <Link
+                      href={`/admin/orders/${order.id}`}
+                      className="font-medium underline underline-offset-4"
+                    >
+                      №{order.number}
+                    </Link>
+                  </TableCell>
+                  <TableCell>{formatDateTime(order.createdAt)}</TableCell>
+                  <TableCell className="max-w-60 break-words whitespace-normal">
+                    {order.customerName}
+                  </TableCell>
+                  <TableCell className="max-w-40 break-words whitespace-normal">
+                    {order.deliveryCity}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {formatPrice(order.total)}
+                  </TableCell>
+                  <TableCell>
+                    <OrderStatusBadge status={order.status} />
+                    {order.status === "CANCELLED" && order.payments.length > 0 && (
+                      <span className="block text-xs text-destructive">Поверніть гроші</span>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Panel>
       )}
 
       {pages > 1 && (

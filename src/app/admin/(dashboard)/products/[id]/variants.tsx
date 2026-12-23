@@ -1,4 +1,6 @@
 import { ActionForm } from "@/components/action-form";
+import { Panel } from "@/components/admin/panel";
+import { ColorDot } from "@/components/shop/color-dot";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,15 +16,19 @@ import type { ProductVariant } from "@/generated/prisma/client";
 import { compareSizes } from "@/lib/sizes";
 import { addVariants, deleteVariant, setStock } from "./variant-actions";
 
-export function Variants({ productId, variants }: { productId: string; variants: ProductVariant[] }) {
+export function Variants({
+  productId,
+  variants,
+}: {
+  productId: string;
+  variants: ProductVariant[];
+}) {
   const sorted = variants.toSorted(
     (a, b) => a.color.localeCompare(b.color, "uk") || compareSizes(a.size, b.size),
   );
 
   return (
-    <section className="flex flex-col gap-4 border-t pt-6">
-      <h2 className="font-semibold">Розміри, кольори та залишки</h2>
-
+    <Panel title="Розміри, кольори та залишки">
       <ActionForm
         action={addVariants.bind(null, productId)}
         resetOnSuccess
@@ -38,7 +44,15 @@ export function Variants({ productId, variants }: { productId: string; variants:
         </div>
         <div className="flex w-36 flex-col gap-2">
           <Label htmlFor="new-stock">Штук кожного</Label>
-          <Input id="new-stock" name="stock" type="number" min={0} max={100000} defaultValue={0} required />
+          <Input
+            id="new-stock"
+            name="stock"
+            type="number"
+            min={0}
+            max={100000}
+            defaultValue={0}
+            required
+          />
         </div>
         <Button type="submit">Додати</Button>
       </ActionForm>
@@ -63,7 +77,12 @@ export function Variants({ productId, variants }: { productId: string; variants:
               const name = `${variant.color}, ${variant.size}`;
               return (
                 <TableRow key={variant.id}>
-                  <TableCell>{variant.color}</TableCell>
+                  <TableCell>
+                    <span className="flex items-center gap-2">
+                      <ColorDot name={variant.color} />
+                      {variant.color}
+                    </span>
+                  </TableCell>
                   <TableCell>{variant.size}</TableCell>
                   <TableCell className="max-w-48 text-xs break-all whitespace-normal text-muted-foreground">
                     {variant.sku}
@@ -85,7 +104,11 @@ export function Variants({ productId, variants }: { productId: string; variants:
                         required
                         className="w-24"
                       />
-                      <Button type="submit" variant="outline" aria-label={`Зберегти залишок: ${name}`}>
+                      <Button
+                        type="submit"
+                        variant="outline"
+                        aria-label={`Зберегти залишок: ${name}`}
+                      >
                         Зберегти
                       </Button>
                     </ActionForm>
@@ -106,6 +129,6 @@ export function Variants({ productId, variants }: { productId: string; variants:
           </TableBody>
         </Table>
       )}
-    </section>
+    </Panel>
   );
 }

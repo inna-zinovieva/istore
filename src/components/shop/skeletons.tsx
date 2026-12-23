@@ -2,7 +2,12 @@ import { cn } from "@/lib/utils";
 
 // Outlines shown while a page waits for the database.
 function Block({ className }: { className?: string }) {
-  return <div aria-hidden="true" className={cn("rounded-lg bg-tile motion-safe:animate-pulse", className)} />;
+  return (
+    <div
+      aria-hidden="true"
+      className={cn("rounded-lg bg-tile motion-safe:animate-pulse", className)}
+    />
+  );
 }
 
 function LoadingText() {
@@ -43,6 +48,16 @@ export function GridSkeleton() {
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+export function AdminSkeleton() {
+  return (
+    <div className="flex flex-col gap-6">
+      <LoadingText />
+      <Block className="h-10 w-48 bg-ink/10" />
+      <Block className="h-64 bg-ink/10" />
     </div>
   );
 }
