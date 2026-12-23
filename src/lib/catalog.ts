@@ -88,3 +88,28 @@ export async function findProducts(filters: CatalogFilters) {
   ]);
   return { total, products, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
 }
+
+// Most units of one variant a shopper can order at once. Shoppers see
+// availability only up to this number, not the full stock.
+export const MAX_QUANTITY = 10;
+
+export const getProduct = cache(async (slug: string) => {
+  const product = await db.product.findFirst({
+    where: { ...published, slug },
+    select: {
+      name: true,
+      brand: true,
+      description: true,
+      price: true,
+      category: { select: { name: true, slug: true } },
+      variants: { select: { id: true, size: true, color: true, stock: true } },
+    },
+  });
+  if (!product) return null;
+  return {
+    ...product,
+    variants: product.variants
+      .map(({ stock, ...variant }) => ({ ...variant, available: Math.min(stock, MAX_QUANTITY) }))
+      .sort((a, b) => a.color.localeCompare(b.color, "uk") || compareSizes(a.size, b.size)),
+  };
+});

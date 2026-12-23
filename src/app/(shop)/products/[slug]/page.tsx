@@ -1,0 +1,64 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { ProductPhoto } from "@/components/shop/product-photo";
+import { getProduct } from "@/lib/catalog";
+import { catalogHref } from "@/lib/catalog-filters";
+import { formatPrice } from "@/lib/money";
+import { VariantPicker } from "./variant-picker";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const product = await getProduct((await params).slug);
+  if (!product) return { title: "Товар не знайдено | Istore" };
+  return {
+    title: `${product.name} | Istore`,
+    description: product.description.slice(0, 160) || undefined,
+  };
+}
+
+export default function ProductPage({ params }: Props) {
+  return (
+    <Suspense fallback={<p className="text-muted-foreground">Завантаження…</p>}>
+      <ProductDetails params={params} />
+    </Suspense>
+  );
+}
+
+async function ProductDetails({ params }: Props) {
+  const { slug } = await params;
+  const product = await getProduct(slug);
+  if (!product) notFound();
+
+  return (
+    <article className="grid gap-8 md:grid-cols-2">
+      <ProductPhoto />
+      <div className="flex min-w-0 flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <Link
+            href={catalogHref({ category: product.category.slug })}
+            className="self-start text-sm text-muted-foreground hover:text-foreground"
+          >
+            {product.category.name}
+          </Link>
+          <h1 className="text-3xl font-semibold tracking-tight break-words">{product.name}</h1>
+          {product.brand && <p className="text-muted-foreground">{product.brand}</p>}
+          <p className="text-2xl tabular-nums">{formatPrice(product.price)}</p>
+        </div>
+        {product.variants.length > 0 ? (
+          <VariantPicker key={slug} variants={product.variants} />
+        ) : (
+          <p className="text-muted-foreground">Немає в наявності.</p>
+        )}
+        {product.description && (
+          <section className="flex flex-col gap-2 border-t pt-6">
+            <h2 className="font-semibold">Опис</h2>
+            <p className="break-words whitespace-pre-line">{product.description}</p>
+          </section>
+        )}
+      </div>
+    </article>
+  );
+}
