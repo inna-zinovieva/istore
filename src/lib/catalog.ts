@@ -1,0 +1,90 @@
+import "server-only";
+import { cache } from "react";
+import type { Prisma } from "@/generated/prisma/client";
+import type { CatalogFilters } from "@/lib/catalog-filters";
+import { db } from "@/lib/db";
+import { compareSizes } from "@/lib/sizes";
+
+// Shoppers only ever see published products. Every shop query starts from this.
+export const published = { status: "ACTIVE" } satisfies Prisma.ProductWhereInput;
+
+const PAGE_SIZE = 24;
+
+const card = {
+  id: true,
+  name: true,
+  slug: true,
+  brand: true,
+  price: true,
+  variants: { where: { stock: { gt: 0 } }, select: { id: true }, take: 1 },
+} satisfies Prisma.ProductSelect;
+
+export type ProductCardData = Prisma.ProductGetPayload<{ select: typeof card }>;
+
+export function getNewProducts() {
+  return db.product.findMany({
+    where: published,
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+    take: 8,
+    select: card,
+  });
+}
+
+export const getShopCategories = cache(() =>
+  db.category.findMany({
+    where: { products: { some: published } },
+    orderBy: { name: "asc" },
+    select: { name: true, slug: true },
+  }),
+);
+
+export async function getFilterOptions() {
+  const where = { product: published };
+  const [categories, sizes, colors] = await Promise.all([
+    getShopCategories(),
+    db.productVariant.findMany({ where, distinct: ["size"], select: { size: true } }),
+    db.productVariant.findMany({ where, distinct: ["color"], select: { color: true } }),
+  ]);
+  return {
+    categories,
+    sizes: sizes.map(({ size }) => size).sort(compareSizes),
+    colors: colors.map(({ color }) => color).sort((a, b) => a.localeCompare(b, "uk")),
+  };
+}
+
+const orders = {
+  new: { createdAt: "desc" },
+  cheap: { price: "asc" },
+  expensive: { price: "desc" },
+} satisfies Record<CatalogFilters["sort"], Prisma.ProductOrderByWithRelationInput>;
+
+export async function findProducts(filters: CatalogFilters) {
+  const { category, sizes, colors, minPrice, maxPrice } = filters;
+  const where: Prisma.ProductWhereInput = {
+    ...published,
+    category: category ? { slug: category } : undefined,
+    price: { gte: minPrice ?? undefined, lte: maxPrice ?? undefined },
+    // The chosen size has to be in stock in the chosen color.
+    variants:
+      sizes.length || colors.length
+        ? {
+            some: {
+              stock: { gt: 0 },
+              size: sizes.length ? { in: sizes } : undefined,
+              color: colors.length ? { in: colors } : undefined,
+            },
+          }
+        : undefined,
+  };
+  const [total, products] = await Promise.all([
+    db.product.count({ where }),
+    db.product.findMany({
+      where,
+      orderBy: [orders[filters.sort], { id: "asc" }],
+      skip: (filters.page - 1) * PAGE_SIZE,
+      take: PAGE_SIZE,
+      select: card,
+    }),
+  ]);
+  return { total, products, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
+}
