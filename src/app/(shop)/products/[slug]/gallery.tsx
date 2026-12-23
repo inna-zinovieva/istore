@@ -22,7 +22,7 @@ export function Gallery({
         alt={name}
         name={name}
         color={color}
-        sizes="(min-width: 1024px) 480px, (min-width: 768px) 50vw, 100vw"
+        sizes="(min-width: 1440px) 660px, (min-width: 768px) 50vw, 100vw"
         eager
       />
       {photos.length > 1 && (
