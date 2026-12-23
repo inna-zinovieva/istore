@@ -1,0 +1,76 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { z } from "zod";
+import { db } from "@/lib/db";
+import { formatPrice } from "@/lib/money";
+import { orderStatusLabels } from "@/lib/order-status";
+
+export const metadata: Metadata = {
+  title: "Ваше замовлення | Istore",
+  robots: { index: false },
+  referrer: "no-referrer",
+};
+
+type Props = { params: Promise<{ publicId: string }> };
+
+export default function OrderPage({ params }: Props) {
+  return (
+    <Suspense fallback={<p className="text-muted-foreground">Завантаження…</p>}>
+      <OrderDetails params={params} />
+    </Suspense>
+  );
+}
+
+// Anyone with the link can open this page, so it never shows the name,
+// phone or address.
+async function OrderDetails({ params }: Props) {
+  const publicId = z.uuid().safeParse((await params).publicId);
+  if (!publicId.success) notFound();
+  const order = await db.order.findUnique({
+    where: { publicId: publicId.data },
+    select: {
+      number: true,
+      status: true,
+      total: true,
+      items: {
+        select: { id: true, productName: true, color: true, size: true, unitPrice: true, quantity: true },
+      },
+    },
+  });
+  if (!order) notFound();
+
+  return (
+    <div className="flex max-w-xl flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <h1 className="text-3xl font-semibold tracking-tight">Замовлення №{order.number}</h1>
+        <p>Статус: {orderStatusLabels[order.status].toLowerCase()}</p>
+        {order.status === "NEW" && (
+          <p className="text-muted-foreground">
+            Дякуємо! Ми зв’яжемося з вами, щоб домовитися про оплату й доставку. Збережіть посилання на
+            цю сторінку, щоб перевіряти статус.
+          </p>
+        )}
+      </div>
+      <ul className="divide-y border-y">
+        {order.items.map((item) => (
+          <li key={item.id} className="flex justify-between gap-4 py-3">
+            <span className="min-w-0 break-words">
+              {item.productName}
+              <span className="block text-sm text-muted-foreground">
+                {item.color}, {item.size} × {item.quantity}
+              </span>
+            </span>
+            <span className="whitespace-nowrap tabular-nums">
+              {formatPrice(item.unitPrice * item.quantity)}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="flex justify-between gap-4 font-semibold">
+        <span>Разом</span>
+        <span className="tabular-nums">{formatPrice(order.total)}</span>
+      </p>
+    </div>
+  );
+}

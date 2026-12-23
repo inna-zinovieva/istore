@@ -84,6 +84,9 @@ model ProductVariant {
 model Order {
   id              String      @id @default(cuid())
   number          Int         @unique @default(autoincrement())
+  // Random code made by the shopper's browser. It opens the confirmation page
+  // and stops a repeated click from creating a second order.
+  publicId        String      @unique
   status          OrderStatus @default(NEW)
   customerName    String
   customerPhone   String

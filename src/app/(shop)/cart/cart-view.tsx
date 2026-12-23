@@ -2,81 +2,41 @@
 
 import { MinusIcon, PlusIcon } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { cartNotice } from "@/components/shop/cart-notice";
 import { ProductPhoto } from "@/components/shop/product-photo";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { setQuantity, type CartItem } from "@/lib/cart";
-import { updateCart, useCart } from "@/lib/cart-store";
+import { updateCart } from "@/lib/cart-store";
 import type { CartVariant } from "@/lib/catalog";
 import { formatPrice } from "@/lib/money";
+import { useCartDetails } from "@/lib/use-cart-details";
 
 export function CartView() {
-  const items = useCart();
-  const [variants, setVariants] = useState<Map<string, CartVariant>>();
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-  // Sorted, so changing a quantity does not load the same data again
-  const ids = items.map((item) => item.id).sort().join(",");
-
-  useEffect(() => {
-    if (!ids) return;
-    const controller = new AbortController();
-    fetch(`/api/cart?ids=${ids}`, { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) throw new Error(String(response.status));
-        const list: CartVariant[] = await response.json();
-        setVariants(new Map(list.map((variant) => [variant.id, variant])));
-        setFailed(false);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setFailed(true);
-      });
-    return () => controller.abort();
-  }, [ids, attempt]);
-
-  if (items.length === 0) {
-    return (
-      <p>
-        У кошику порожньо.{" "}
-        <Link href="/catalog" className="underline underline-offset-4">
-          Перейти до каталогу
-        </Link>
-      </p>
-    );
-  }
-  if (failed) {
-    return (
-      <div role="alert" className="flex flex-col items-start gap-3">
-        <p>Не вдалося завантажити кошик.</p>
-        <Button variant="outline" onClick={() => setAttempt(attempt + 1)}>
-          Спробувати ще раз
-        </Button>
-      </div>
-    );
-  }
-  if (!variants) return <p className="text-muted-foreground">Завантаження…</p>;
-
-  const total = items.reduce((sum, item) => {
-    const variant = variants.get(item.id);
-    return variant ? sum + variant.product.price * Math.min(item.quantity, variant.available) : sum;
-  }, 0);
+  const cart = useCartDetails();
+  const notice = cartNotice(cart);
+  if (notice) return notice;
 
   return (
     <div className="grid gap-8 md:grid-cols-[1fr_18rem]">
       <ul className="divide-y border-y">
-        {items.map((item) => (
-          <CartRow key={item.id} item={item} variant={variants.get(item.id)} />
+        {cart.lines.map(({ item, variant }) => (
+          <CartRow key={item.id} item={item} variant={variant} />
         ))}
       </ul>
       <section aria-label="Підсумок" className="flex flex-col gap-4 self-start rounded-lg border p-4">
         <p className="flex justify-between gap-4 font-semibold">
           <span>Разом</span>
-          <span className="tabular-nums">{formatPrice(total)}</span>
+          <span className="tabular-nums">{formatPrice(cart.total)}</span>
         </p>
-        <Button size="lg" disabled>
-          Оформити замовлення
-        </Button>
-        <p className="text-sm text-muted-foreground">Оформлення замовлень скоро запрацює.</p>
+        {cart.ready ? (
+          <Link href="/checkout" className={buttonVariants({ size: "lg" })}>
+            Оформити замовлення
+          </Link>
+        ) : (
+          <p className="text-sm text-destructive">
+            Щоб оформити замовлення, змініть кількість або приберіть товари, яких бракує.
+          </p>
+        )}
       </section>
     </div>
   );

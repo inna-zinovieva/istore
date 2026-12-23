@@ -77,17 +77,18 @@ export async function addVariants(productId: string, formData: FormData): Promis
   return {};
 }
 
-export async function setStock(id: string, formData: FormData): Promise<ActionState> {
+// shown is the number the admin saw. If an order changed the stock meanwhile,
+// nothing is saved, so the sale is not overwritten.
+export async function setStock(id: string, shown: number, formData: FormData): Promise<ActionState> {
   await requireAdmin();
   const value = stock.safeParse(formData.get("stock"));
   if (!value.success) return { error: stockError };
-  try {
-    await db.productVariant.update({ where: { id }, data: { stock: value.data } });
-  } catch (error) {
-    if (isDbError(error, "notFound")) return { error: "Цього розміру вже немає. Оновіть сторінку." };
-    throw error;
-  }
+  const { count } = await db.productVariant.updateMany({
+    where: { id, stock: shown },
+    data: { stock: value.data },
+  });
   revalidatePath("/admin", "layout");
+  if (count === 0) return { error: "Залишок щойно змінився. Перевірте нове число й збережіть ще раз." };
   return { message: "Збережено." };
 }
 

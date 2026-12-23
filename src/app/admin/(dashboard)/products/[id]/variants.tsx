@@ -1,4 +1,4 @@
-import { ActionForm } from "@/components/admin/action-form";
+import { ActionForm } from "@/components/action-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -70,10 +70,12 @@ export function Variants({ productId, variants }: { productId: string; variants:
                   </TableCell>
                   <TableCell>
                     <ActionForm
-                      action={setStock.bind(null, variant.id)}
+                      action={setStock.bind(null, variant.id, variant.stock)}
                       className="flex flex-wrap items-center gap-2"
                     >
                       <Input
+                        // Shows the new number when an order changes the stock
+                        key={variant.stock}
                         name="stock"
                         type="number"
                         min={0}
