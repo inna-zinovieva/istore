@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CartLink } from "@/components/shop/cart-link";
 
 export default function ShopLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -11,6 +12,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
           <Link href="/catalog" className="hover:underline hover:underline-offset-4">
             Каталог
           </Link>
+          <CartLink />
         </nav>
       </header>
       <main className="flex-1 py-8">{children}</main>

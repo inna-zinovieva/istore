@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import type { Prisma } from "@/generated/prisma/client";
+import { MAX_QUANTITY } from "@/lib/cart";
 import type { CatalogFilters } from "@/lib/catalog-filters";
 import { db } from "@/lib/db";
 import { compareSizes } from "@/lib/sizes";
@@ -89,10 +90,7 @@ export async function findProducts(filters: CatalogFilters) {
   return { total, products, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
 }
 
-// Most units of one variant a shopper can order at once. Shoppers see
-// availability only up to this number, not the full stock.
-export const MAX_QUANTITY = 10;
-
+// Shoppers see availability only up to MAX_QUANTITY, not the full stock.
 export const getProduct = cache(async (slug: string) => {
   const product = await db.product.findFirst({
     where: { ...published, slug },
@@ -113,3 +111,23 @@ export const getProduct = cache(async (slug: string) => {
       .sort((a, b) => a.color.localeCompare(b.color, "uk") || compareSizes(a.size, b.size)),
   };
 });
+
+// Current details for the variants in a cart. Unpublished or deleted ones are left out.
+export async function getCartVariants(ids: string[]) {
+  const variants = await db.productVariant.findMany({
+    where: { id: { in: ids }, product: published },
+    select: {
+      id: true,
+      size: true,
+      color: true,
+      stock: true,
+      product: { select: { name: true, slug: true, price: true } },
+    },
+  });
+  return variants.map(({ stock, ...variant }) => ({
+    ...variant,
+    available: Math.min(stock, MAX_QUANTITY),
+  }));
+}
+
+export type CartVariant = Awaited<ReturnType<typeof getCartVariants>>[number];

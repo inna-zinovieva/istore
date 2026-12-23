@@ -1,9 +1,13 @@
 // Prices are whole kopiykas (100 = 1 UAH).
 
-const uah = new Intl.NumberFormat("uk-UA", { style: "currency", currency: "UAH" });
+const amount = new Intl.NumberFormat("uk-UA", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
 
+// Adds the sign itself: the server and browsers disagree on "₴" or "грн".
 export function formatPrice(kopiykas: number) {
-  return uah.format(kopiykas / 100);
+  return `${amount.format(kopiykas / 100)}\u00a0₴`;
 }
 
 // Text for a price input: 89950 becomes "899,50".

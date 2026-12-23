@@ -1,6 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { addItem } from "@/lib/cart";
+import { updateCart, useCart } from "@/lib/cart-store";
 import { cn } from "@/lib/utils";
 
 export type ShopVariant = { id: string; size: string; color: string; available: number };
@@ -13,6 +17,12 @@ export function VariantPicker({ variants }: { variants: ShopVariant[] }) {
   const [size, setSize] = useState("");
   const sizes = variants.filter((variant) => variant.color === color);
   const selected = sizes.find((variant) => variant.size === size && variant.available > 0);
+  const inCart = useCart().find((item) => item.id === selected?.id)?.quantity ?? 0;
+  const allInCart = selected !== undefined && inCart >= selected.available;
+
+  function addToCart() {
+    if (selected) updateCart((items) => addItem(items, selected.id, selected.available));
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -42,6 +52,21 @@ export function VariantPicker({ variants }: { variants: ShopVariant[] }) {
       <p role="status" className="text-sm text-muted-foreground">
         {availabilityText(sizes, selected)}
       </p>
+      <div className="flex flex-col gap-3">
+        <Button size="lg" className="h-11" disabled={!selected || allInCart} onClick={addToCart}>
+          Додати в кошик
+        </Button>
+        <p role="status" className="min-h-5 text-sm">
+          {inCart > 0 && (
+            <>
+              У кошику: {inCart} шт.{allInCart && " Більше додати не можна."}{" "}
+              <Link href="/cart" className="underline underline-offset-4">
+                Перейти до кошика
+              </Link>
+            </>
+          )}
+        </p>
+      </div>
     </div>
   );
 }
