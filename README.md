@@ -19,3 +19,8 @@ Prices are stored in kopiykas: 100 = 1 UAH.
 - An unpaid order holds its stock for an hour. After that it is cancelled the next time someone opens the shop or the orders page.
 - On a real site, set `BETTER_AUTH_URL` to its `https://` address. monobank then sends results to `/api/payments/monobank`.
 - Refunds are made in the monobank account, not in the admin area.
+
+## Photos
+
+- Product photos are stored in Cloudinary (`CLOUDINARY_URL` in `.env`), in the `istore` folder.
+- The browser uploads them straight to Cloudinary with a signature from the server, up to 10 MB each.

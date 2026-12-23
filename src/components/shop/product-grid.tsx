@@ -9,7 +9,11 @@ export function ProductGrid({ products }: { products: ProductCardData[] }) {
       {products.map((product) => (
         <li key={product.id}>
           <Link href={`/products/${product.slug}`} className="group flex flex-col gap-1">
-            <ProductPhoto className="mb-2" />
+            <ProductPhoto
+              url={product.images[0]?.url}
+              sizes="(min-width: 1024px) 320px, 50vw"
+              className="mb-2"
+            />
             {product.brand && <span className="text-xs text-muted-foreground">{product.brand}</span>}
             <span className="font-medium break-words underline-offset-4 group-hover:underline">
               {product.name}

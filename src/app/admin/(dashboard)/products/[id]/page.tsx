@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/require-admin";
 import { deleteProduct, updateProduct } from "../actions";
 import { ProductForm } from "../product-form";
+import { Photos } from "./photos";
 import { Variants } from "./variants";
 
 export const metadata: Metadata = { title: "Товар | Istore" };
@@ -15,7 +16,10 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   await requireAdmin();
   const { id } = await params;
   const [product, categories] = await Promise.all([
-    db.product.findUnique({ where: { id }, include: { variants: true } }),
+    db.product.findUnique({ where: { id }, include: {
+        variants: true,
+        images: { orderBy: [{ position: "asc" }, { id: "asc" }], select: { id: true, url: true } },
+      }, }),
     db.category.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
   ]);
   if (!product) notFound();
@@ -37,6 +41,8 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         submitLabel="Зберегти"
       />
 
+      <Photos productId={product.id} photos={product.images} />
+
       <Variants productId={product.id} variants={product.variants} />
 
       <section className="flex flex-col gap-3 border-t pt-6">
@@ -46,7 +52,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         </p>
         <ActionForm
           action={deleteProduct.bind(null, product.id)}
-          confirm={`Видалити «${product.name}» назавжди разом із розмірами й залишками?`}
+          confirm={`Видалити «${product.name}» назавжди разом із фото, розмірами й залишками?`}
         >
           <Button type="submit" variant="destructive">
             Видалити товар

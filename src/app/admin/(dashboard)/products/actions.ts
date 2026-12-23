@@ -2,8 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import type { ActionState } from "@/lib/action-state";
+import { deletePhotos } from "@/lib/cloudinary";
 import { db } from "@/lib/db";
 import { isDbError } from "@/lib/db-errors";
 import { parsePrice } from "@/lib/money";
@@ -87,7 +89,18 @@ export async function setProductVisible(id: string, visible: boolean): Promise<A
 // Past orders keep their own copy of the product details.
 export async function deleteProduct(id: string): Promise<ActionState> {
   await requireAdmin();
+  const photos = await db.productImage.findMany({
+    where: { productId: id },
+    select: { publicId: true },
+  });
   await db.product.deleteMany({ where: { id } });
+  after(async () => {
+    try {
+      await deletePhotos(photos.map(({ publicId }) => publicId));
+    } catch (error) {
+      console.error("Could not delete the photos of a deleted product", error);
+    }
+  });
   revalidatePath("/admin", "layout");
   redirect("/admin/products");
 }

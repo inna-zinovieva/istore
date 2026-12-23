@@ -58,8 +58,9 @@ model Product {
 
 model ProductImage {
   id        String  @id @default(cuid())
+  // The photo's name in Cloudinary, needed to delete it
+  publicId  String  @unique
   url       String
-  alt       String  @default("")
   position  Int     @default(0)
   productId String
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)

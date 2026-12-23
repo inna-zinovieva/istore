@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ProductPhoto } from "@/components/shop/product-photo";
 import { getProduct } from "@/lib/catalog";
 import { catalogHref } from "@/lib/catalog-filters";
 import { formatPrice } from "@/lib/money";
+import { photoAtWidth } from "@/lib/photo-url";
 import { cancelUnpaidOrdersLater } from "@/lib/payments";
+import { Gallery } from "./gallery";
 import { VariantPicker } from "./variant-picker";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -17,6 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${product.name} | Istore`,
     description: product.description.slice(0, 160) || undefined,
+    openGraph: product.images[0] && { images: [photoAtWidth(product.images[0].url, 1080)] },
   };
 }
 
@@ -36,7 +38,7 @@ async function ProductDetails({ params }: Props) {
 
   return (
     <article className="grid gap-8 md:grid-cols-2">
-      <ProductPhoto />
+      <Gallery key={slug} photos={product.images} name={product.name} />
       <div className="flex min-w-0 flex-col gap-6">
         <div className="flex flex-col gap-2">
           <Link

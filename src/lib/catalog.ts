@@ -11,12 +11,17 @@ export const published = { status: "ACTIVE" } satisfies Prisma.ProductWhereInput
 
 const PAGE_SIZE = 24;
 
+// The main photo comes first
+const byPosition = [{ position: "asc" }, { id: "asc" }] satisfies Prisma.ProductImageOrderByWithRelationInput[];
+const mainPhoto = { orderBy: byPosition, take: 1, select: { url: true } };
+
 const card = {
   id: true,
   name: true,
   slug: true,
   brand: true,
   price: true,
+  images: mainPhoto,
   variants: { where: { stock: { gt: 0 } }, select: { id: true }, take: 1 },
 } satisfies Prisma.ProductSelect;
 
@@ -100,6 +105,7 @@ export const getProduct = cache(async (slug: string) => {
       description: true,
       price: true,
       category: { select: { name: true, slug: true } },
+      images: { orderBy: byPosition, select: { url: true } },
       variants: { select: { id: true, size: true, color: true, stock: true } },
     },
   });
@@ -121,7 +127,7 @@ export async function getCartVariants(ids: string[]) {
       size: true,
       color: true,
       stock: true,
-      product: { select: { name: true, slug: true, price: true } },
+      product: { select: { name: true, slug: true, price: true, images: mainPhoto } },
     },
   });
   return variants.map(({ stock, ...variant }) => ({

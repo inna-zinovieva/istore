@@ -64,7 +64,11 @@ function CartRow({ item, variant }: { item: CartItem; variant?: CartVariant }) {
   const tooMany = item.quantity > available;
   return (
     <li className="flex gap-4 py-4">
-      <ProductPhoto className="w-20 shrink-0 self-start" />
+      <ProductPhoto
+        url={variant?.product.images[0]?.url}
+        sizes="80px"
+        className="w-20 shrink-0 self-start"
+      />
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
           <Link
