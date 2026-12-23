@@ -40,6 +40,8 @@ model Category {
   id       String    @id @default(cuid())
   name     String
   slug     String    @unique
+  // Shoes have sizes 36-45, clothes have any (S, M, L)
+  isShoes  Boolean   @default(false)
   products Product[]
 }
 

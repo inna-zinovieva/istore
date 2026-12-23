@@ -67,11 +67,13 @@ export async function getNewProducts() {
   return products.map(toCard);
 }
 
-// Categories, sizes and colors that exist in this section of the shop.
-export async function getFilterOptions(audience: CatalogFilters["audience"]) {
-  const product = { ...published, ...inSection(audience) };
+// Categories that exist in this section of the shop, with the sizes and colors
+// of the chosen category: shoes and clothes have different sizes.
+export async function getFilterOptions({ audience, category }: CatalogFilters) {
+  const section = { ...published, ...inSection(audience) };
+  const product = { ...section, category: category ? { slug: category } : undefined };
   const [categories, sizes, colors] = await Promise.all([
-    getCategories(product),
+    getCategories(section),
     db.productVariant.findMany({ where: { product }, distinct: ["size"], select: { size: true } }),
     db.productVariant.findMany({
       where: { product },

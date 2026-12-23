@@ -50,7 +50,7 @@ async function Catalog({ searchParams }: Props) {
   const filters = parseFilters(await searchParams);
   await cancelUnpaidOrdersLater();
   const [options, { total, products, pages }] = await Promise.all([
-    getFilterOptions(filters.audience),
+    getFilterOptions(filters),
     findProducts(filters),
   ]);
 
@@ -124,7 +124,7 @@ function CategoryLinks({ filters, categories }: CategoryLinksProps) {
       {[{ name: "Усі", slug: "" }, ...categories].map(({ name, slug }) => (
         <Link
           key={slug}
-          href={catalogHref({ ...filters, category: slug, page: 1 })}
+          href={catalogHref({ ...filters, category: slug, sizes: [], page: 1 })}
           aria-current={slug === filters.category ? "page" : undefined}
           className={cn(
             "flex h-10 shrink-0 items-center rounded-full border px-4 text-sm font-medium hover:bg-tile",

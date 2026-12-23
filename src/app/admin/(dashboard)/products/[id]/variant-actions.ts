@@ -6,7 +6,7 @@ import type { ActionState } from "@/lib/action-state";
 import { db } from "@/lib/db";
 import { isDbError } from "@/lib/db-errors";
 import { requireAdmin } from "@/lib/require-admin";
-import { parseSizes } from "@/lib/sizes";
+import { parseSizes, shoeSizes } from "@/lib/sizes";
 import { firstFree, slugify } from "@/lib/slug";
 
 const stockError = "Залишок має бути цілим числом від 0 до 100000.";
@@ -27,7 +27,7 @@ const newVariants = z.object({
   sizes: z
     .string()
     .transform(parseSizes)
-    .refine((sizes) => sizes.length > 0, "Введіть хоча б один розмір.")
+    .refine((sizes) => sizes.length > 0, "Вкажіть хоча б один розмір.")
     .refine((sizes) => sizes.length <= 30, "Можна додати не більше 30 розмірів за раз.")
     .refine(
       (sizes) => sizes.every((size) => size.length <= 20),
@@ -40,15 +40,26 @@ const duplicate = (sizes: string[]) => `У цьому кольорі вже є �
 
 export async function addVariants(productId: string, formData: FormData): Promise<ActionState> {
   await requireAdmin();
-  const fields = newVariants.safeParse(Object.fromEntries(formData));
+  const fields = newVariants.safeParse({
+    ...Object.fromEntries(formData),
+    // One text field for clothes, several checkboxes for shoes
+    sizes: formData.getAll("sizes").join(","),
+  });
   if (!fields.success) return { error: fields.error.issues[0].message };
   const { color, sizes, stock } = fields.data;
 
   const product = await db.product.findUnique({
     where: { id: productId },
-    select: { slug: true, variants: { where: { color, size: { in: sizes } }, select: { size: true } } },
+    select: {
+      slug: true,
+      category: { select: { isShoes: true } },
+      variants: { where: { color, size: { in: sizes } }, select: { size: true } },
+    },
   });
   if (!product) return { error: "Цього товару вже немає. Оновіть сторінку." };
+  if (product.category.isShoes && !sizes.every((size) => shoeSizes.includes(size))) {
+    return { error: `Розмір взуття має бути від ${shoeSizes[0]} до ${shoeSizes.at(-1)}.` };
+  }
   if (product.variants.length > 0) {
     return { error: duplicate(product.variants.map((variant) => variant.size)) };
   }
@@ -79,7 +90,11 @@ export async function addVariants(productId: string, formData: FormData): Promis
 
 // shown is the number the admin saw. If an order changed the stock meanwhile,
 // nothing is saved, so the sale is not overwritten.
-export async function setStock(id: string, shown: number, formData: FormData): Promise<ActionState> {
+export async function setStock(
+  id: string,
+  shown: number,
+  formData: FormData,
+): Promise<ActionState> {
   await requireAdmin();
   const value = stock.safeParse(formData.get("stock"));
   if (!value.success) return { error: stockError };
@@ -88,7 +103,8 @@ export async function setStock(id: string, shown: number, formData: FormData): P
     data: { stock: value.data },
   });
   revalidatePath("/admin", "layout");
-  if (count === 0) return { error: "Залишок щойно змінився. Перевірте нове число й збережіть ще раз." };
+  if (count === 0)
+    return { error: "Залишок щойно змінився. Перевірте нове число й збережіть ще раз." };
   return { message: "Збережено." };
 }
 

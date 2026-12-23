@@ -20,6 +20,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
     db.product.findUnique({
       where: { id },
       include: {
+        category: { select: { isShoes: true } },
         variants: true,
         images: { orderBy: [{ position: "asc" }, { id: "asc" }], select: { id: true, url: true } },
       },
@@ -60,7 +61,11 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
             />
           </Panel>
 
-          <Variants productId={product.id} variants={product.variants} />
+          <Variants
+            productId={product.id}
+            isShoes={product.category.isShoes}
+            variants={product.variants}
+          />
         </div>
         <div className="flex min-w-0 flex-col gap-6">
           <Photos productId={product.id} photos={product.images} />

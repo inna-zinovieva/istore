@@ -35,7 +35,7 @@ export async function createCategory(formData: FormData): Promise<ActionState> {
     async (value) => (await db.category.count({ where: { slug: value } })) > 0,
   );
   try {
-    await db.category.create({ data: { name: name.data, slug } });
+    await db.category.create({ data: { name: name.data, slug, isShoes: formData.has("isShoes") } });
   } catch (error) {
     if (isDbError(error, "uniqueTaken")) return { error: nameTaken };
     throw error;
@@ -45,13 +45,16 @@ export async function createCategory(formData: FormData): Promise<ActionState> {
 }
 
 // The slug stays the same, so existing links to the category keep working.
-export async function renameCategory(id: string, formData: FormData): Promise<ActionState> {
+export async function updateCategory(id: string, formData: FormData): Promise<ActionState> {
   await requireAdmin();
   const name = categoryName.safeParse(formData.get("name"));
   if (!name.success) return { error: name.error.issues[0].message };
   if (await sameName(name.data, id)) return { error: nameTaken };
   try {
-    await db.category.update({ where: { id }, data: { name: name.data } });
+    await db.category.update({
+      where: { id },
+      data: { name: name.data, isShoes: formData.has("isShoes") },
+    });
   } catch (error) {
     if (isDbError(error, "notFound")) return { error: missing };
     throw error;

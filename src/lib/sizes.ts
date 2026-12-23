@@ -1,5 +1,8 @@
 const letterSizes = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL"];
 
+// All sizes that shoes can have
+export const shoeSizes = Array.from({ length: 10 }, (_, index) => String(36 + index));
+
 // Reads "s, m, L" as ["S", "M", "L"], without repeats.
 export function parseSizes(text: string) {
   const sizes = text

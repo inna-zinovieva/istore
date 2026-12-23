@@ -13,14 +13,16 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { ProductVariant } from "@/generated/prisma/client";
-import { compareSizes } from "@/lib/sizes";
+import { compareSizes, shoeSizes } from "@/lib/sizes";
 import { addVariants, deleteVariant, setStock } from "./variant-actions";
 
 export function Variants({
   productId,
+  isShoes,
   variants,
 }: {
   productId: string;
+  isShoes: boolean;
   variants: ProductVariant[];
 }) {
   const sorted = variants.toSorted(
@@ -38,10 +40,14 @@ export function Variants({
           <Label htmlFor="color">Колір</Label>
           <Input id="color" name="color" placeholder="чорний" maxLength={50} required />
         </div>
-        <div className="flex min-w-40 flex-1 flex-col gap-2">
-          <Label htmlFor="sizes">Розміри через кому</Label>
-          <Input id="sizes" name="sizes" placeholder="S, M, L" required />
-        </div>
+        {isShoes ? (
+          <ShoeSizes />
+        ) : (
+          <div className="flex min-w-40 flex-1 flex-col gap-2">
+            <Label htmlFor="sizes">Розміри через кому</Label>
+            <Input id="sizes" name="sizes" placeholder="S, M, L" required />
+          </div>
+        )}
         <div className="flex w-36 flex-col gap-2">
           <Label htmlFor="new-stock">Штук кожного</Label>
           <Input
@@ -83,7 +89,12 @@ export function Variants({
                       {variant.color}
                     </span>
                   </TableCell>
-                  <TableCell>{variant.size}</TableCell>
+                  <TableCell>
+                    {variant.size}
+                    {isShoes && !shoeSizes.includes(variant.size) && (
+                      <span className="block text-xs text-destructive">не розмір взуття</span>
+                    )}
+                  </TableCell>
                   <TableCell className="max-w-48 text-xs break-all whitespace-normal text-muted-foreground">
                     {variant.sku}
                   </TableCell>
@@ -130,5 +141,24 @@ export function Variants({
         </Table>
       )}
     </Panel>
+  );
+}
+
+function ShoeSizes() {
+  return (
+    <fieldset className="order-first w-full">
+      <legend className="mb-2 text-sm font-medium">Розміри</legend>
+      <div className="flex flex-wrap gap-2">
+        {shoeSizes.map((size) => (
+          <label
+            key={size}
+            className="flex h-10 min-w-11 cursor-pointer items-center justify-center rounded-lg border text-sm tabular-nums hover:bg-tile has-checked:border-ink has-checked:bg-ink has-checked:text-white has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+          >
+            <input type="checkbox" name="sizes" value={size} className="sr-only" />
+            {size}
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }

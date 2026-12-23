@@ -6,7 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/require-admin";
-import { createCategory, deleteCategory, renameCategory } from "./actions";
+import { shoeSizes } from "@/lib/sizes";
+import { createCategory, deleteCategory, updateCategory } from "./actions";
 
 export const metadata: Metadata = { title: "Категорії | Istore" };
 
@@ -20,6 +21,10 @@ export default async function CategoriesPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-6">
       <PageTitle>Категорії</PageTitle>
+      <p className="text-muted-foreground">
+        Позначте «Взуття», щоб товари категорії мали розміри від {shoeSizes[0]} до{" "}
+        {shoeSizes.at(-1)}.
+      </p>
 
       <Panel>
         <ActionForm
@@ -37,6 +42,7 @@ export default async function CategoriesPage() {
               required
             />
           </div>
+          <ShoesCheckbox />
           <Button type="submit">Додати</Button>
         </ActionForm>
       </Panel>
@@ -48,7 +54,7 @@ export default async function CategoriesPage() {
           {categories.map((category) => (
             <li key={category.id} className="flex flex-wrap items-start gap-2 p-3 sm:px-5">
               <ActionForm
-                action={renameCategory.bind(null, category.id)}
+                action={updateCategory.bind(null, category.id)}
                 className="flex min-w-60 flex-1 flex-wrap items-center gap-2"
               >
                 <Input
@@ -59,6 +65,7 @@ export default async function CategoriesPage() {
                   required
                   className="flex-1"
                 />
+                <ShoesCheckbox checked={category.isShoes} />
                 <span className="w-20 text-sm text-muted-foreground">
                   Товарів: {category._count.products}
                 </span>
@@ -79,5 +86,19 @@ export default async function CategoriesPage() {
         </ul>
       )}
     </div>
+  );
+}
+
+function ShoesCheckbox({ checked }: { checked?: boolean }) {
+  return (
+    <label className="flex h-8 cursor-pointer items-center gap-2 px-1 text-sm">
+      <input
+        type="checkbox"
+        name="isShoes"
+        defaultChecked={checked}
+        className="size-4 accent-ink"
+      />
+      Взуття
+    </label>
   );
 }
