@@ -13,10 +13,14 @@ function createClient() {
 }
 
 const globalForPrisma = globalThis as unknown as {
-  prisma?: ReturnType<typeof createClient>;
+  prisma?: { client: ReturnType<typeof createClient>; madeBy: typeof PrismaClient };
 };
 
-export const db = globalForPrisma.prisma ?? createClient();
+// Reuse one client across hot reloads in development. After a schema change the
+// generated PrismaClient is a new class, so the old client is replaced.
+const saved = globalForPrisma.prisma;
+export const db = saved?.madeBy === PrismaClient ? saved.client : createClient();
 
-// Reuse one client across hot reloads in development.
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = db;
+if (process.env.NODE_ENV !== "production") {
+  globalForPrisma.prisma = { client: db, madeBy: PrismaClient };
+}
