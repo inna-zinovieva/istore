@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Garment } from "@/components/shop/garment";
 import { ProductGrid } from "@/components/shop/product-grid";
+import { GridSkeleton } from "@/components/shop/skeletons";
 import { TrackLanes } from "@/components/shop/track-lanes";
 import { getNewProducts, getShopCategories } from "@/lib/catalog";
 import { catalogHref } from "@/lib/catalog-filters";
@@ -24,7 +25,7 @@ export default function HomePage() {
           </Link>
         </div>
       </section>
-      <Suspense fallback={<p className="text-muted-foreground">Завантаження…</p>}>
+      <Suspense fallback={<GridSkeleton />}>
         <Showcase />
       </Suspense>
     </div>

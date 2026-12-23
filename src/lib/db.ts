@@ -6,7 +6,10 @@ function createClient() {
   if (!connectionString) {
     throw new Error("DATABASE_URL is not set. Copy .env.example to .env.local.");
   }
-  return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+  // Connecting to Neon takes about a second, so keep idle connections longer
+  // than the default 10 seconds, but less than the 5 minutes before Neon sleeps.
+  const adapter = new PrismaPg({ connectionString, idleTimeoutMillis: 4 * 60 * 1000 });
+  return new PrismaClient({ adapter });
 }
 
 const globalForPrisma = globalThis as unknown as {

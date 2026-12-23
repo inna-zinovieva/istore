@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ProductSkeleton } from "@/components/shop/skeletons";
 import { getProduct } from "@/lib/catalog";
 import { catalogHref } from "@/lib/catalog-filters";
 import { formatPrice } from "@/lib/money";
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function ProductPage({ params }: Props) {
   return (
-    <Suspense fallback={<p className="text-muted-foreground">Завантаження…</p>}>
+    <Suspense fallback={<ProductSkeleton />}>
       <ProductDetails params={params} />
     </Suspense>
   );
@@ -38,7 +39,10 @@ async function ProductDetails({ params }: Props) {
 
   return (
     <article className="grid gap-8 md:grid-cols-2">
-      <Gallery key={slug} photos={product.images} name={product.name}
+      <Gallery
+        key={slug}
+        photos={product.images}
+        name={product.name}
         color={product.variants[0]?.color}
       />
       <div className="flex min-w-0 flex-col gap-6">

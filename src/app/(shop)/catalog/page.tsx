@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ProductGrid } from "@/components/shop/product-grid";
+import { GridSkeleton } from "@/components/shop/skeletons";
 import { buttonVariants } from "@/components/ui/button";
 import { findProducts, getFilterOptions } from "@/lib/catalog";
 import {
@@ -23,7 +24,7 @@ export default function CatalogPage({ searchParams }: Props) {
   return (
     <div className="flex flex-col gap-6">
       <h1 className="font-heading text-5xl leading-none font-extrabold uppercase">Каталог</h1>
-      <Suspense fallback={<p className="text-muted-foreground">Завантаження…</p>}>
+      <Suspense fallback={<GridSkeleton />}>
         <Catalog searchParams={searchParams} />
       </Suspense>
     </div>
