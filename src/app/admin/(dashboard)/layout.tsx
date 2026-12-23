@@ -21,12 +21,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 async function AdminShell({ children }: { children: React.ReactNode }) {
   const admin = await requireAdmin();
   return (
-    // Main buttons in the admin area use the shop's red
-    <div className="flex flex-1 flex-col bg-tile [--primary:var(--track)] lg:flex-row">
+    <div className="flex flex-1 flex-col bg-tile lg:flex-row">
       <header className="flex flex-col gap-3 bg-ink px-4 py-3 text-white lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 lg:gap-8 lg:py-6">
         <div className="flex items-center justify-between gap-4 lg:flex-col lg:items-start lg:gap-2 lg:px-3">
-          <span className="font-heading text-4xl leading-none font-extrabold uppercase">
-            Istore
+          <span className="font-heading text-4xl leading-none font-semibold">
+            istore
           </span>
           <Link
             href="/"

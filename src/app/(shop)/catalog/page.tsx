@@ -23,7 +23,7 @@ type Props = { searchParams: Promise<SearchParams> };
 export default function CatalogPage({ searchParams }: Props) {
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-heading text-5xl leading-none font-extrabold uppercase">Каталог</h1>
+      <h1 className="font-heading text-5xl leading-none font-medium">Каталог</h1>
       <Suspense fallback={<GridSkeleton />}>
         <Catalog searchParams={searchParams} />
       </Suspense>
@@ -109,7 +109,7 @@ function CategoryLinks({ filters, categories }: CategoryLinksProps) {
           aria-current={slug === filters.category ? "page" : undefined}
           className={cn(
             "flex h-10 shrink-0 items-center rounded-full border px-4 text-sm font-medium hover:bg-tile",
-            "aria-[current=page]:border-track aria-[current=page]:bg-track aria-[current=page]:text-white",
+            "aria-[current=page]:border-ink aria-[current=page]:bg-ink aria-[current=page]:text-white",
           )}
         >
           {name}

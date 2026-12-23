@@ -7,10 +7,12 @@ import { GridSkeleton } from "@/components/shop/skeletons";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import type { ProductCardData } from "@/lib/catalog";
+import { useInBrowser } from "@/lib/use-in-browser";
 import { removeSaved, useFavorites } from "@/lib/favorites-store";
 
 export function FavoritesView() {
   const ids = useFavorites();
+  const inBrowser = useInBrowser();
   const { data: session } = authClient.useSession();
   const [cards, setCards] = useState<Map<string, ProductCardData | null>>(new Map());
   const [failed, setFailed] = useState(false);
@@ -36,6 +38,7 @@ export function FavoritesView() {
     return () => controller.abort();
   }, [missing, attempt]);
 
+  if (!inBrowser) return <GridSkeleton wide />;
   if (ids.length === 0) {
     return (
       <p>
@@ -56,14 +59,14 @@ export function FavoritesView() {
       </div>
     );
   }
-  if (missing) return <GridSkeleton />;
+  if (missing) return <GridSkeleton wide />;
 
   const products = ids.flatMap((id) => cards.get(id) ?? []);
   const gone = ids.filter((id) => !cards.get(id));
   return (
     <>
       {gone.length > 0 && (
-        <div className="flex flex-wrap items-center gap-3 rounded-lg bg-tile p-4 text-sm">
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-tile p-4 text-sm">
           <p>Збережені товари, яких зараз немає в продажу: {gone.length}.</p>
           <Button
             variant="outline"
@@ -73,7 +76,7 @@ export function FavoritesView() {
           </Button>
         </div>
       )}
-      <ProductGrid products={products} />
+      <ProductGrid wide products={products} />
       {session ? (
         <p className="text-sm text-muted-foreground">Обране збережено у вашому акаунті.</p>
       ) : (

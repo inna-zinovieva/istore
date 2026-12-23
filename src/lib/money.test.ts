@@ -23,5 +23,5 @@ test("shows a saved price in the form unchanged", () => {
 
 test("formats a price with the hryvnia sign", () => {
   assert.equal(formatPrice(129950).replace(/\s/g, " "), "1 299,50 ₴");
-  assert.equal(formatPrice(500).replace(/\s/g, " "), "5,00 ₴");
+  assert.equal(formatPrice(500).replace(/\s/g, " "), "5 ₴");
 });

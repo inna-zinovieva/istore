@@ -21,12 +21,14 @@ export function FavoriteButton({ id, name, withText, className }: Props) {
       aria-label={withText ? undefined : `В обране: ${name}`}
       onClick={() => toggleSaved(id)}
       className={cn(
-        "flex cursor-pointer items-center justify-center gap-2 bg-white text-ink outline-none hover:text-track focus-visible:ring-3 focus-visible:ring-ring/50",
-        withText ? "h-12 rounded-lg border font-medium" : "size-10 rounded-full shadow-sm",
+        "flex cursor-pointer items-center justify-center gap-2 bg-white text-ink outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+        withText
+          ? "h-12 rounded-2xl border border-ink font-medium"
+          : "size-10 rounded-full bg-white/80",
         className,
       )}
     >
-      <HeartIcon aria-hidden="true" className={cn("size-5", saved && "fill-track text-track")} />
+      <HeartIcon aria-hidden="true" className={cn("size-5", saved && "fill-ink text-ink")} />
       {withText && "В обране"}
     </button>
   );

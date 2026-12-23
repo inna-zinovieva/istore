@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 export function PageTitle({ children }: { children: React.ReactNode }) {
   return (
-    <h1 className="font-heading text-4xl leading-none font-extrabold break-words">{children}</h1>
+    <h1 className="font-heading text-4xl leading-none font-medium break-words">{children}</h1>
   );
 }
 

@@ -3,16 +3,21 @@
 import { useCallback, useEffect, useState } from "react";
 import { useCart } from "@/lib/cart-store";
 import type { CartVariant } from "@/lib/catalog";
+import { useInBrowser } from "@/lib/use-in-browser";
 
 // The cart together with current names, prices and stock from the server.
 export function useCartDetails() {
   const items = useCart();
+  const inBrowser = useInBrowser();
   const [variants, setVariants] = useState<Map<string, CartVariant>>();
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
   // Sorted, so changing a quantity does not load the same data again
-  const ids = items.map((item) => item.id).sort().join(",");
+  const ids = items
+    .map((item) => item.id)
+    .sort()
+    .join(",");
 
   useEffect(() => {
     if (!ids) return;
@@ -34,6 +39,7 @@ export function useCartDetails() {
   return {
     items,
     lines,
+    empty: inBrowser && items.length === 0,
     failed,
     loading: variants === undefined,
     reload,

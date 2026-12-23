@@ -13,7 +13,14 @@ export const published = { status: "ACTIVE" } satisfies Prisma.ProductWhereInput
 const PAGE_SIZE = 24;
 
 // The main photo comes first
-const byPosition = [{ position: "asc" }, { id: "asc" }] satisfies Prisma.ProductImageOrderByWithRelationInput[];
+const byPosition = [
+  { position: "asc" },
+  { id: "asc" },
+] satisfies Prisma.ProductImageOrderByWithRelationInput[];
+const newestFirst = [
+  { createdAt: "desc" },
+  { id: "asc" },
+] satisfies Prisma.ProductOrderByWithRelationInput[];
 const mainPhoto = { orderBy: byPosition, take: 1, select: { url: true } };
 
 const card = {
@@ -29,14 +36,21 @@ const card = {
 
 const NEW_FOR_MS = 14 * 24 * 60 * 60 * 1000;
 
-function toCard({ images, variants, createdAt, ...product }: Prisma.ProductGetPayload<{ select: typeof card }>) {
+function toCard({
+  images,
+  variants,
+  createdAt,
+  ...product
+}: Prisma.ProductGetPayload<{ select: typeof card }>) {
   return {
     ...product,
     photo: images[0]?.url,
     isNew: Date.now() - createdAt.getTime() < NEW_FOR_MS,
     // Only what is in stock
     sizes: [...new Set(variants.map(({ size }) => size))].sort(compareSizes),
-    colors: [...new Set(variants.map(({ color }) => color))].sort((a, b) => a.localeCompare(b, "uk")),
+    colors: [...new Set(variants.map(({ color }) => color))].sort((a, b) =>
+      a.localeCompare(b, "uk"),
+    ),
   };
 }
 
@@ -45,8 +59,8 @@ export type ProductCardData = ReturnType<typeof toCard>;
 export async function getNewProducts() {
   const products = await db.product.findMany({
     where: published,
-    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
-    take: 6,
+    orderBy: newestFirst,
+    take: 8,
     select: card,
   });
   return products.map(toCard);
@@ -108,10 +122,73 @@ export async function findProducts(filters: CatalogFilters) {
       select: card,
     }),
   ]);
-  return { total, products: products.map(toCard), pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
+  return {
+    total,
+    products: products.map(toCard),
+    pages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
+  };
 }
 
+// Categories with their newest product as a picture.
+export async function getCategoryTiles() {
+  const categories = await db.category.findMany({
+    where: { products: { some: published } },
+    orderBy: { name: "asc" },
+    select: {
+      name: true,
+      slug: true,
+      products: { where: published, orderBy: newestFirst, take: 1, select: card },
+    },
+  });
+  return categories.map(({ products, ...category }) => ({
+    ...category,
+    product: toCard(products[0]),
+  }));
+}
+
+// Up to four new products for the top of the home page, from different
+// categories where possible.
+export async function getShowcase() {
+  const found = await db.product.findMany({
+    where: { ...published, variants: { some: { stock: { gt: 0 } } } },
+    orderBy: newestFirst,
+    take: 24,
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      price: true,
+      categoryId: true,
+      images: mainPhoto,
+      variants: variantFields,
+    },
+  });
+  const firstOfCategory = found.filter(
+    (product, index) =>
+      found.findIndex(({ categoryId }) => categoryId === product.categoryId) === index,
+  );
+  const others = found.filter((product) => !firstOfCategory.includes(product));
+  return [...firstOfCategory, ...others].slice(0, 4).map(({ images, variants, ...product }) => ({
+    id: product.id,
+    name: product.name,
+    slug: product.slug,
+    price: product.price,
+    photo: images[0]?.url,
+    variants: toShopVariants(variants),
+  }));
+}
+
+export type ShowcaseProduct = Awaited<ReturnType<typeof getShowcase>>[number];
+
+const variantFields = { select: { id: true, size: true, color: true, stock: true } };
+
 // Shoppers see availability only up to MAX_QUANTITY, not the full stock.
+function toShopVariants(variants: { id: string; size: string; color: string; stock: number }[]) {
+  return variants
+    .map(({ stock, ...variant }) => ({ ...variant, available: Math.min(stock, MAX_QUANTITY) }))
+    .sort((a, b) => a.color.localeCompare(b.color, "uk") || compareSizes(a.size, b.size));
+}
+
 export const getProduct = cache(async (slug: string) => {
   // Ask the database only for real visits, not while Next.js prepares a page in advance
   await connection();
@@ -125,16 +202,11 @@ export const getProduct = cache(async (slug: string) => {
       price: true,
       category: { select: { name: true, slug: true } },
       images: { orderBy: byPosition, select: { url: true } },
-      variants: { select: { id: true, size: true, color: true, stock: true } },
+      variants: variantFields,
     },
   });
   if (!product) return null;
-  return {
-    ...product,
-    variants: product.variants
-      .map(({ stock, ...variant }) => ({ ...variant, available: Math.min(stock, MAX_QUANTITY) }))
-      .sort((a, b) => a.color.localeCompare(b.color, "uk") || compareSizes(a.size, b.size)),
-  };
+  return { ...product, variants: toShopVariants(product.variants) };
 });
 
 // Cards for the given products. Unpublished or deleted ones are left out.

@@ -93,7 +93,7 @@ export function CheckoutForm({ customer }: Props) {
           <Textarea id="comment" name="comment" rows={3} maxLength={1000} />
         </div>
         {cart.ready ? (
-          <Button type="submit" size="lg" className="h-12 bg-track text-base text-white hover:bg-track/90">
+          <Button type="submit" size="lg" className="h-12 rounded-2xl bg-ink text-base text-white hover:bg-ink/85">
             Підтвердити й перейти до оплати
           </Button>
         ) : (

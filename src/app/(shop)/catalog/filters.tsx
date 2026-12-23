@@ -80,7 +80,7 @@ function CheckboxGroup({ legend, name, values, checked, dots }: CheckboxGroupPro
         {values.map((value) => (
           <label
             key={value}
-            className="flex h-9 min-w-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-2.5 text-sm hover:bg-tile has-checked:border-ink has-checked:bg-ink has-checked:text-white has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+            className="flex h-9 min-w-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-2.5 text-sm hover:bg-tile has-checked:border-ink has-checked:bg-ink has-checked:text-white has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
           >
             <input
               type="checkbox"

@@ -19,7 +19,7 @@ export function PayButton({ publicId, label }: { publicId: string; label: string
 
   return (
     <ActionForm action={pay} className="flex flex-col items-start gap-2">
-      <Button type="submit" size="lg" className="h-12 bg-track text-base text-white hover:bg-track/90">
+      <Button type="submit" size="lg" className="h-12 rounded-2xl bg-ink text-base text-white hover:bg-ink/85">
         {label}
       </Button>
     </ActionForm>

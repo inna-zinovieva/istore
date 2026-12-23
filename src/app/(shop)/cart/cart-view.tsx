@@ -34,7 +34,7 @@ export function CartView() {
             href="/checkout"
             className={cn(
               buttonVariants({ size: "lg" }),
-              "h-12 bg-track text-base text-white hover:bg-track/90",
+              "h-12 rounded-2xl bg-ink text-base text-white hover:bg-ink/85",
             )}
           >
             Оформити замовлення

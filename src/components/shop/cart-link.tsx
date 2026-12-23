@@ -8,9 +8,12 @@ import { CountBadge } from "./count-badge";
 export function CartLink() {
   const count = useCart().reduce((sum, item) => sum + item.quantity, 0);
   return (
-    <Link href="/cart" className="flex items-center gap-2 underline-offset-4 hover:underline">
+    <Link
+      href="/cart"
+      className="relative flex size-11 items-center justify-center rounded-full outline-none hover:bg-ink/5 focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
       <ShoppingBagIcon aria-hidden="true" className="size-5" />
-      <span className="sr-only sm:not-sr-only">Кошик</span>
+      <span className="sr-only">Кошик</span>
       <CountBadge count={count} />
     </Link>
   );

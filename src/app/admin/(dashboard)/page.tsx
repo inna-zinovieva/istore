@@ -64,7 +64,7 @@ export default async function AdminPage() {
               className="flex h-full flex-col justify-between gap-3 rounded-xl border bg-card p-4 hover:border-ink sm:p-5"
             >
               <span className="text-sm text-muted-foreground">{label}</span>
-              <span className="font-heading text-5xl leading-none font-extrabold tabular-nums">
+              <span className="font-heading text-5xl leading-none font-medium tabular-nums">
                 {value}
               </span>
             </Link>

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { colorHex } from "@/lib/colors";
+import { colorHex, colorTint } from "@/lib/colors";
 import { photoAtWidth } from "@/lib/photo-url";
 import { cn } from "@/lib/utils";
 import { Garment } from "./garment";
@@ -24,9 +24,10 @@ export function ProductPhoto({ url, alt = "", name = "", color, sizes, eager, cl
   return (
     <div
       className={cn(
-        "relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-lg bg-tile",
+        "relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-3xl bg-tile",
         className,
       )}
+      style={{ backgroundColor: url ? undefined : colorTint(color) }}
     >
       {url ? (
         <Image
@@ -39,7 +40,10 @@ export function ProductPhoto({ url, alt = "", name = "", color, sizes, eager, cl
           className="object-cover"
         />
       ) : (
-        <span className="flex w-[85%] text-foreground/25" style={{ color: colorHex(color) ?? undefined }}>
+        <span
+          className="flex w-[85%] text-foreground/25"
+          style={{ color: colorHex(color) ?? undefined }}
+        >
           <Garment name={name} className="w-full" />
         </span>
       )}

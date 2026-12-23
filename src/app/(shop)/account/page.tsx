@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Акаунт | Istore", robots: { in
 export default function AccountHomePage() {
   return (
     <div className="flex max-w-3xl flex-col gap-8">
-      <h1 className="font-heading text-5xl leading-none font-extrabold uppercase">Акаунт</h1>
+      <h1 className="font-heading text-5xl leading-none font-medium">Акаунт</h1>
       <Suspense fallback={<p className="text-muted-foreground">Завантаження…</p>}>
         <Account />
       </Suspense>
@@ -41,7 +41,7 @@ async function Account() {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-tile p-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-tile p-5">
         <div className="min-w-0">
           <p className="font-medium break-words">{user.name}</p>
           <p className="text-sm break-all text-muted-foreground">{user.email}</p>

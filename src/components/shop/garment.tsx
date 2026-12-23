@@ -1,38 +1,85 @@
+type Shape = { body: string; shade: string; dark?: string; lines: string };
+
 const shapes = {
-  tee: "M34 14 12 26l8 20 12-5v45h36V41l12 5 8-20-22-12c-3 6-9 9-16 9s-13-3-16-9Z",
-  hoodie:
-    "M36 18c0-16 28-16 28 0l14 7c4 14 7 32 8 52l-12 2-6-32v41H32V47l-6 32-12-2c1-20 4-38 8-52l14-7Z",
-  pants: "M33 10h34l6 78H57l-7-48-7 48H27l6-78Z",
-  shorts: "M29 26h42l9 40-25 5-5-19-5 19-25-5 9-40Z",
-};
+  tee: {
+    body: "M72 22C82 36 118 36 128 22L152 32C166 38 176 52 186 84L158 96 150 78C150 120 152 160 154 200 118 208 82 208 46 200 48 160 50 120 50 78L42 96 14 84C24 52 34 38 48 32Z",
+    shade:
+      "M128 22L152 32C166 38 176 52 186 84L158 96 150 78C150 120 152 160 154 200 146 202 138 203 130 204 138 150 138 80 120 31Z",
+    dark: "M72 22C82 36 118 36 128 22 118 27 82 27 72 22Z",
+    lines:
+      "M66 25C78 46 122 46 134 25M17 77L45 89M183 77L155 89M50 78C52 62 52 48 48 32M150 78C148 62 148 48 152 32M47 191C82 199 118 199 153 191",
+  },
+  top: {
+    body: "M66 24L82 24C84 56 116 56 118 24L134 24C134 56 142 74 152 84 148 116 148 140 150 176L50 176C52 140 52 116 48 84 58 74 66 56 66 24Z",
+    shade:
+      "M118 24L134 24C134 56 142 74 152 84 148 116 148 140 150 176L130 176C134 126 130 76 116 38Z",
+    lines: "M50 164L150 164M71 24C72 66 128 66 129 24M60 100C80 112 120 112 140 100",
+  },
+  hoodie: {
+    body: "M70 40C66 14 82 6 100 6 118 6 134 14 130 40L154 50C168 60 176 110 182 178L160 184 148 110C149 140 150 170 150 200L50 200C50 170 51 140 52 110L40 184 18 178C24 110 32 60 46 50Z",
+    shade:
+      "M130 40L154 50C168 60 176 110 182 178L160 184 148 110C149 140 150 170 150 200L128 200C134 150 134 90 122 48Z",
+    dark: "M80 40C78 22 88 16 100 16 112 16 122 22 120 40 116 50 108 56 100 60 92 56 84 50 80 40Z",
+    lines:
+      "M66 188L74 148 126 148 134 188M92 57L90 88M108 57L110 86M21 167L42 173M179 167L158 173M50 189L150 189M52 110C54 90 52 68 46 50M148 110C146 90 148 68 154 50",
+  },
+  jacket: {
+    body: "M78 20L122 20 126 36 154 48C168 60 176 110 182 178L160 184 148 110C149 140 150 170 150 200L50 200C50 170 51 140 52 110L40 184 18 178C24 110 32 60 46 48L74 36Z",
+    shade:
+      "M126 36L154 48C168 60 176 110 182 178L160 184 148 110C149 140 150 170 150 200L126 200C132 150 132 90 120 40Z",
+    dark: "M84 20L116 20 111 33 89 33Z",
+    lines:
+      "M100 33L100 200M74 36C88 44 112 44 126 36M50 92L100 104 150 92M66 150L76 178M134 150L124 178M21 167L42 173M179 167L158 173M52 110C54 90 52 68 46 48M148 110C146 90 148 68 154 48",
+  },
+  leggings: {
+    body: "M64 12L136 12C147 56 140 110 133 210L111 210C112 150 108 104 100 76 92 104 88 150 89 210L67 210C60 110 53 56 64 12Z",
+    shade:
+      "M122 12L136 12C147 56 140 110 133 210L121 210C128 140 133 70 122 12ZM89 210L79 210C80 160 87 110 100 76 92 104 88 150 89 210Z",
+    lines: "M61 34L139 34M100 34L100 76M66 60C68 100 72 130 74 160M134 60C132 100 128 130 126 160",
+  },
+  joggers: {
+    body: "M58 12L142 12C152 66 152 140 146 210L114 210C112 160 107 110 100 80 93 110 88 160 86 210L54 210C48 140 48 66 58 12Z",
+    shade:
+      "M126 12L142 12C152 66 152 140 146 210L130 210C138 140 138 70 126 12ZM86 210L74 210C78 160 86 112 100 80 93 110 88 160 86 210Z",
+    lines:
+      "M56 28L144 28M54 196L87 196M113 196L146 196M96 28L94 52M104 28L106 50M58 40C62 52 66 58 72 62M142 40C138 52 134 58 128 62M100 28L100 80",
+  },
+  shorts: {
+    body: "M52 44L148 44C154 84 160 124 166 164L112 172 100 110 88 172 34 164C40 124 46 84 52 44Z",
+    shade:
+      "M132 44L148 44C154 84 160 124 166 164L144 167C146 124 142 84 132 44ZM88 172L72 170C82 146 92 126 100 110Z",
+    lines: "M50 60L150 60M36 153L90 161M164 153L110 161M100 60L100 110M96 60L94 80M104 60L106 78",
+  },
+} satisfies Record<string, Shape>;
 
-// Lines and shadows on top of the shape
-const details: Partial<Record<keyof typeof shapes, string>> = {
-  hoodie: "M40 19c0-10 20-10 20 0 0 6-5 11-10 13-5-2-10-7-10-13ZM40 66h20l4 14H36l4-14Z",
-};
+// The first match wins, so "Легінси та штани" is drawn as leggings.
+const words: [RegExp, keyof typeof shapes][] = [
+  [/шорт/, "shorts"],
+  [/легін|лосин|тайтс/, "leggings"],
+  [/штан|джогер/, "joggers"],
+  [/худі|світшот|толстовк|лонгслів/, "hoodie"],
+  [/куртк|вітрівк|кофт|блискавц/, "jacket"],
+  [/(^|\s)топ|майк/, "top"],
+];
 
-function shapeFor(name: string): keyof typeof shapes {
-  const text = name.toLowerCase();
-  if (/шорт/.test(text)) return "shorts";
-  if (/легін|лосин|штан|джогер|тайтс/.test(text)) return "pants";
-  if (/худі|кофт|куртк|вітрівк|світшот|толстовк|лонгслів/.test(text)) return "hoodie";
-  return "tee";
-}
-
-// A simple drawing for products without a photo and for category tiles.
-// The shape is guessed from the name; the color comes from "color" in CSS.
+// A drawing for products without a photo. The shape is guessed from the name;
+// the color comes from "color" in CSS.
 export function Garment({ name, className }: { name: string; className?: string }) {
-  const shape = shapeFor(name);
+  const text = name.toLowerCase();
+  const shape: Shape = shapes[words.find(([word]) => word.test(text))?.[1] ?? "tee"];
   return (
-    <svg viewBox="0 0 100 100" aria-hidden="true" className={className}>
+    <svg viewBox="0 0 200 222" aria-hidden="true" className={className}>
+      <path d={shape.body} fill="currentColor" stroke="rgb(0 0 0 / 0.22)" strokeLinejoin="round" />
+      <path d={shape.shade} fill="rgb(0 0 0 / 0.16)" />
+      {shape.dark && <path d={shape.dark} fill="rgb(0 0 0 / 0.45)" />}
       <path
-        d={shapes[shape]}
-        fill="currentColor"
-        stroke="rgb(0 0 0 / 0.18)"
-        strokeWidth="1"
+        d={shape.lines}
+        fill="none"
+        stroke="rgb(0 0 0 / 0.38)"
+        strokeWidth="1.2"
+        strokeLinecap="round"
         strokeLinejoin="round"
       />
-      {details[shape] && <path d={details[shape]} fill="rgb(0 0 0 / 0.22)" />}
     </svg>
   );
 }

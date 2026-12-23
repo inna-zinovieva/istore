@@ -3,42 +3,45 @@ import { AccountLink } from "@/components/shop/account-link";
 import { CartLink } from "@/components/shop/cart-link";
 import { FavoritesLink } from "@/components/shop/favorites-link";
 import { FavoritesSync } from "@/components/shop/favorites-sync";
+import { CategoryNav } from "./category-nav";
+
+const width = "mx-auto w-full max-w-[90rem] px-4 sm:px-6 lg:px-10";
 
 export default function ShopLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex flex-1 flex-col">
+    // --header is used by the home page, whose color starts behind the header
+    <div className="flex flex-1 flex-col overflow-x-clip [--header:7.25rem] lg:[--header:5rem]">
       <FavoritesSync />
-      <header className="border-b">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <Link href="/" className="font-heading text-4xl leading-none font-extrabold uppercase">
-            Istore
+      <header className="relative z-10 h-(--header)">
+        <div
+          className={`${width} flex h-full flex-wrap content-center items-center justify-between gap-x-6`}
+        >
+          <Link href="/" className="font-heading text-3xl leading-none font-semibold">
+            istore
           </Link>
-          <nav aria-label="Магазин" className="flex items-center gap-4 text-sm font-medium sm:gap-8">
-            <Link href="/catalog" className="underline-offset-4 hover:underline">
-              Каталог
-            </Link>
+          <CategoryNav />
+          <div className="flex items-center">
             <FavoritesLink />
             <AccountLink />
             <CartLink />
-          </nav>
+          </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">{children}</main>
-      <footer className="mt-12 bg-ink text-sm text-white">
-        <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3 sm:px-6">
-          <div className="flex flex-col items-start gap-2">
-            <p className="font-heading text-4xl leading-none font-extrabold uppercase">Istore</p>
-            <p className="text-white/75">Спортивний одяг</p>
-          </div>
-          <div className="flex flex-col gap-2">
+      <main className={`${width} flex-1 pt-4 pb-16`}>{children}</main>
+      <footer className="bg-ink text-white">
+        <div className={`${width} grid gap-8 py-14 sm:grid-cols-3`}>
+          <p className="font-heading text-5xl leading-none font-semibold">istore</p>
+          <div className="flex flex-col gap-1.5">
             <h2 className="font-semibold">Доставка</h2>
             <p className="text-white/75">
               Новою поштою у відділення, поштомат або кур’єром. Оплачується окремо.
             </p>
           </div>
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1.5">
             <h2 className="font-semibold">Оплата</h2>
-            <p className="text-white/75">Онлайн на сторінці monobank, протягом години після замовлення.</p>
+            <p className="text-white/75">
+              Онлайн на сторінці monobank, протягом години після замовлення.
+            </p>
           </div>
         </div>
       </footer>

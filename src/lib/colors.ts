@@ -26,3 +26,12 @@ export function colorHex(name: string | undefined) {
   if (!name) return null;
   return hexByName[name.trim().toLowerCase().replace(/[’ʼ]/g, "'")] ?? null;
 }
+
+// A pale background that goes with a product of this color.
+export function colorTint(name: string | undefined) {
+  const hex = colorHex(name);
+  if (!hex) return undefined;
+  // White clothes would disappear on a white background
+  if (hex === hexByName["білий"] || hex === hexByName["молочний"]) return "#d6e5f4";
+  return `color-mix(in oklab, ${hex} 24%, white)`;
+}

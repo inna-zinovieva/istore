@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function CheckoutPage() {
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-heading text-5xl leading-none font-extrabold uppercase">
+      <h1 className="font-heading text-5xl leading-none font-medium">
         Оформлення замовлення
       </h1>
       <Suspense fallback={<p className="text-muted-foreground">Завантаження…</p>}>

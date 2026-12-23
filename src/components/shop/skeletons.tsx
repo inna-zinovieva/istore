@@ -5,12 +5,12 @@ function Block({ className }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={cn("rounded-lg bg-tile motion-safe:animate-pulse", className)}
+      className={cn("rounded-2xl bg-tile motion-safe:animate-pulse", className)}
     />
   );
 }
 
-function LoadingText() {
+export function LoadingText() {
   return (
     <p role="status" className="sr-only">
       Завантаження…
@@ -20,10 +20,10 @@ function LoadingText() {
 
 export function ProductSkeleton() {
   return (
-    <div className="grid gap-8 md:grid-cols-2">
+    <div className="grid gap-8 md:grid-cols-2 lg:gap-14">
       <LoadingText />
-      <Block className="aspect-[4/5]" />
-      <div className="flex flex-col gap-6">
+      <Block className="aspect-[4/5] rounded-3xl" />
+      <div className="flex flex-col gap-6 lg:max-w-lg">
         <Block className="h-5 w-24" />
         <Block className="h-12 w-4/5" />
         <Block className="h-8 w-32" />
@@ -35,17 +35,13 @@ export function ProductSkeleton() {
   );
 }
 
-export function GridSkeleton() {
+export function GridSkeleton({ wide }: { wide?: boolean }) {
   return (
     <div>
       <LoadingText />
-      <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-3">
-        {Array.from({ length: 6 }, (_, index) => (
-          <div key={index} className="flex flex-col gap-2">
-            <Block className="aspect-[4/5]" />
-            <Block className="h-5 w-3/4" />
-            <Block className="h-6 w-1/2" />
-          </div>
+      <div className={cn("grid grid-cols-2 gap-3 md:grid-cols-3", wide && "lg:grid-cols-4")}>
+        {Array.from({ length: 8 }, (_, index) => (
+          <Block key={index} className="aspect-[2/3] rounded-3xl" />
         ))}
       </div>
     </div>

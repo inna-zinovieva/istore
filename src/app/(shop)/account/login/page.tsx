@@ -25,7 +25,7 @@ async function Form({ searchParams }: Props) {
   return (
     <>
       {confirmed && (
-        <p role="status" className="rounded-lg bg-tile p-4 text-sm">
+        <p role="status" className="rounded-2xl bg-tile p-4 text-sm">
           {error
             ? "Посилання недійсне або застаріле. Увійдіть, і ми запропонуємо надіслати нове."
             : "Пошту підтверджено. Тепер увійдіть."}

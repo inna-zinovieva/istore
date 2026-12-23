@@ -25,7 +25,7 @@ export function AdminNav() {
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            className="flex h-10 shrink-0 items-center gap-2.5 rounded-lg px-3 text-sm font-medium text-white/75 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-3 focus-visible:ring-white/50 aria-[current=page]:bg-track aria-[current=page]:text-white"
+            className="flex h-10 shrink-0 items-center gap-2.5 rounded-lg px-3 text-sm font-medium text-white/75 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-3 focus-visible:ring-white/50 aria-[current=page]:bg-white aria-[current=page]:text-ink"
           >
             <Icon aria-hidden="true" className="size-4 max-sm:hidden" />
             {label}

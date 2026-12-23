@@ -4,7 +4,11 @@ import { useState } from "react";
 import { ProductPhoto } from "@/components/shop/product-photo";
 import { cn } from "@/lib/utils";
 
-export function Gallery({ photos, name, color }: {
+export function Gallery({
+  photos,
+  name,
+  color,
+}: {
   photos: { url: string }[];
   name: string;
   color?: string;

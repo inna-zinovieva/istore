@@ -38,7 +38,7 @@ export function AccountForm({ submitLabel, action, children }: Props) {
       <Button
         type="submit"
         disabled={pending}
-        className="h-12 bg-track text-base text-white hover:bg-track/90"
+        className="h-12 rounded-2xl bg-ink text-base text-white hover:bg-ink/85"
       >
         {pending ? "Зачекайте…" : submitLabel}
       </Button>

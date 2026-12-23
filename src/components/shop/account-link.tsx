@@ -3,9 +3,12 @@ import Link from "next/link";
 
 export function AccountLink() {
   return (
-    <Link href="/account" className="flex items-center gap-2 underline-offset-4 hover:underline">
+    <Link
+      href="/account"
+      className="relative flex size-11 items-center justify-center rounded-full outline-none hover:bg-ink/5 focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
       <UserIcon aria-hidden="true" className="size-5" />
-      <span className="sr-only sm:not-sr-only">Акаунт</span>
+      <span className="sr-only">Акаунт</span>
     </Link>
   );
 }

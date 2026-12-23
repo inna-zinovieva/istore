@@ -3,8 +3,8 @@ import { Button } from "@/components/ui/button";
 import type { useCartDetails } from "@/lib/use-cart-details";
 
 // What to show instead of the cart when it is empty, loading or failed to load.
-export function cartNotice({ items, failed, loading, reload }: ReturnType<typeof useCartDetails>) {
-  if (items.length === 0) {
+export function cartNotice({ empty, failed, loading, reload }: ReturnType<typeof useCartDetails>) {
+  if (empty) {
     return (
       <p>
         У кошику порожньо.{" "}

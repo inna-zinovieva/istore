@@ -7,10 +7,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-fira), var(--font-geist-sans);
-  --color-track: var(--track);
+  --font-sans: var(--font-onest);
+  --font-heading: var(--font-onest);
   --color-ink: var(--ink);
   --color-tile: var(--tile);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -52,17 +50,16 @@
 }
 
 :root {
-  /* Shop colors: running-track red, dark ink and the background of photos */
-  --track: #b5391f;
-  --ink: #181b24;
-  --tile: #e9ebef;
+  /* Shop colors: near-black and a quiet background; the clothes bring the color */
+  --ink: #111111;
+  --tile: #f1f1f1;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
+  --primary: var(--ink);
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
@@ -133,5 +130,8 @@
   }
   html {
     @apply font-sans;
+  }
+  .font-heading {
+    letter-spacing: -0.045em;
   }
 }
